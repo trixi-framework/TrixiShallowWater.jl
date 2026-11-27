@@ -80,8 +80,8 @@ coordinates_max = (4.0, 4.0)
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
                 initial_refinement_level = 6, # 2^refinement_level per direction
-                                              # matching the 1D test's level=6 for direct
-                                              # comparability.
+                # matching the 1D test's level=6 for direct
+                # comparability.
                 periodicity = true)
 
 # create the semi discretization object

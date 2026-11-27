@@ -32,10 +32,10 @@ alive_callback = AliveCallback(analysis_interval = analysis_interval)
 save_solution = SaveSolutionCallback(dt = 0.02, save_initial_solution = true,
                                      save_final_solution = true,
                                      output_directory = output_directory)   # dt-based (not
-                                     # interval=200 timesteps): this run only took 250 total
-                                     # timesteps, so a timestep-count interval gave only 3
-                                     # snapshots total (initial, one mid-run, final). With
-                                     # dt=0.02 over tspan=2.0 gives ~100 evenly-spaced frames instead
+# interval=200 timesteps): this run only took 250 total
+# timesteps, so a timestep-count interval gave only 3
+# snapshots total (initial, one mid-run, final). With
+# dt=0.02 over tspan=2.0 gives ~100 evenly-spaced frames instead
 stepsize_callback = StepsizeCallback(cfl = 0.9)
 
 restart_callback = SaveRestartCallback(interval = 1_000_000, save_final_restart = true,

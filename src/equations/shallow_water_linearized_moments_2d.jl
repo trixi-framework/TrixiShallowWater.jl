@@ -9,7 +9,6 @@
 # 2D Shallow Water Linearized Moment Equations
 #####################################################################################################
 
-
 @doc raw"""
     ShallowWaterLinearizedMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,
                                     nu = 0.1, lambda = 0.1, rho = 1000.0,
@@ -70,30 +69,31 @@ struct ShallowWaterLinearizedMomentEquations2D{NVARS, NMOMENTS, RealT <: Real,
     nman::RealT   # Manning roughness coefficient
 
     function ShallowWaterLinearizedMomentEquations2D{NVARS, NMOMENTS, RealT, Array2}(gravity::RealT,
-                                                                                      H0::RealT,
-                                                                                      n_moments::Integer,
-                                                                                      C::Array2,
-                                                                                      nu::RealT,
-                                                                                      lambda::RealT,
-                                                                                      rho::RealT,
-                                                                                      nman::RealT) where {
-                                                                                                          NVARS,
-                                                                                                          NMOMENTS,
-                                                                                                          RealT <:
-                                                                                                          Real,
-                                                                                                          Array2 <:
-                                                                                                          AbstractArray{RealT,
-                                                                                                                        2}
-                                                                                                          }
+                                                                                     H0::RealT,
+                                                                                     n_moments::Integer,
+                                                                                     C::Array2,
+                                                                                     nu::RealT,
+                                                                                     lambda::RealT,
+                                                                                     rho::RealT,
+                                                                                     nman::RealT) where {
+                                                                                                         NVARS,
+                                                                                                         NMOMENTS,
+                                                                                                         RealT <:
+                                                                                                         Real,
+                                                                                                         Array2 <:
+                                                                                                         AbstractArray{RealT,
+                                                                                                                       2}
+                                                                                                         }
         new(gravity, H0, n_moments, C, nu, lambda, rho, nman)
     end
 end
 
 # See ShallowWaterMomentEquations2D for the same NMOMENTS/NVARS convention: NMOMENTS is the
 # doubled type parameter (2*n_moments), NVARS = h, hv1, hv2, a_1..a_n, c_1..c_n, b.
-function ShallowWaterLinearizedMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,
-                                                  nu = 0.1, lambda = 0.1, rho = 1000.0,
-                                                  nman = 0.0165)
+function ShallowWaterLinearizedMomentEquations2D(; gravity, H0 = zero(gravity),
+                                                 n_moments,
+                                                 nu = 0.1, lambda = 0.1, rho = 1000.0,
+                                                 nman = 0.0165)
     RealT = promote_type(typeof(gravity), typeof(H0))
 
     NMOMENTS = n_moments
@@ -103,25 +103,25 @@ function ShallowWaterLinearizedMomentEquations2D(; gravity, H0 = zero(gravity), 
     Array2 = typeof(C)
 
     return ShallowWaterLinearizedMomentEquations2D{NVARS, NMOMENTS, RealT, Array2}(gravity,
-                                                                                    H0,
-                                                                                    n_moments,
-                                                                                    C,
-                                                                                    nu,
-                                                                                    lambda,
-                                                                                    rho,
-                                                                                    nman)
+                                                                                   H0,
+                                                                                   n_moments,
+                                                                                   C,
+                                                                                   nu,
+                                                                                   lambda,
+                                                                                   rho,
+                                                                                   nman)
 end
 
 @inline function Base.real(::ShallowWaterLinearizedMomentEquations2D{NVARS, NMOMENTS,
-                                                                      RealT, Array2}) where {
-                                                                                             NVARS,
-                                                                                             NMOMENTS,
-                                                                                             RealT <:
-                                                                                             Real,
-                                                                                             Array2 <:
-                                                                                             AbstractArray{RealT,
-                                                                                                           2}
-                                                                                             }
+                                                                     RealT, Array2}) where {
+                                                                                            NVARS,
+                                                                                            NMOMENTS,
+                                                                                            RealT <:
+                                                                                            Real,
+                                                                                            Array2 <:
+                                                                                            AbstractArray{RealT,
+                                                                                                          2}
+                                                                                            }
     RealT
 end
 
@@ -132,7 +132,8 @@ function Trixi.varnames(::typeof(cons2cons),
     conservative_moments_a = ntuple(n -> "ha" * string(n), Val(nmoments(equations)))
     conservative_moments_c = ntuple(n -> "hc" * string(n), Val(nmoments(equations)))
 
-    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c..., "b")
+    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c...,
+            "b")
 end
 
 function Trixi.varnames(::typeof(cons2prim),
@@ -223,8 +224,9 @@ end
         f_moments2 = 2 * hc * v2
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1...,
-                                                                  f_moments2..., 0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 """
@@ -234,9 +236,9 @@ Same as `flux_careaga_etal` for `ShallowWaterMomentEquations2D`, minus the `equa
 contraction loop,  the linearized model has no moment-moment tensor coupling.
 """
 @inline function flux_careaga_etal(u_ll,
-                         u_rr,
-                         orientation::Integer,
-                         equations::ShallowWaterLinearizedMomentEquations2D)
+                                   u_rr,
+                                   orientation::Integer,
+                                   equations::ShallowWaterLinearizedMomentEquations2D)
     h_ll = waterheight(u_ll, equations)
     h_rr = waterheight(u_rr, equations)
     hv1_ll = u_ll[2]
@@ -284,8 +286,9 @@ contraction loop,  the linearized model has no moment-moment tensor coupling.
         f_moments2 = hv2_avg * c_avg + hc_avg * v2_avg
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1...,
-                                                                  f_moments2..., 0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 """
@@ -296,9 +299,9 @@ Same as `flux_nonconservative_careaga_etal` for `ShallowWaterMomentEquations2D`,
 `equations.B[i, j, k]` contraction loop.
 """
 @inline function flux_nonconservative_careaga_etal(u_ll,
-                                         u_rr,
-                                         orientation::Integer,
-                                         equations::ShallowWaterLinearizedMomentEquations2D)
+                                                   u_rr,
+                                                   orientation::Integer,
+                                                   equations::ShallowWaterLinearizedMomentEquations2D)
     h_ll = waterheight(u_ll, equations)
     h_rr = waterheight(u_rr, equations)
     ha_ll, hc_ll = moments(u_ll, equations)
@@ -327,8 +330,9 @@ Same as `flux_nonconservative_careaga_etal` for `ShallowWaterMomentEquations2D`,
         f_moments2 = -v2_ll * hc_jump
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3, f_moments1...,
-                                                                  f_moments2..., 0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 # Duplicated (not Union-shared) to mirror shallow_water_linearized_moments_1d.jl, which
@@ -348,7 +352,8 @@ end
 # NOTE: no separate DissipationLaxFriedrichsEntropyVariables method here, exactly like
 # shallow_water_linearized_moments_1d.jl, the one defined in shallow_water_moments_2d.jl already
 # covers this type via its Union, since that H-matrix construction never references A or B.
-@inline function Trixi.max_abs_speeds(u, equations::ShallowWaterLinearizedMomentEquations2D)
+@inline function Trixi.max_abs_speeds(u,
+                                      equations::ShallowWaterLinearizedMomentEquations2D)
     h = waterheight(u, equations)
     ha, hc = moments(u, equations)
     a = ha / h
@@ -410,10 +415,12 @@ end
     c = hc / h
     v1, v2 = velocities(u, equations)
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c..., b)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c...,
+                                                                 b)
 end
 
-@inline function Trixi.prim2cons(prim, equations::ShallowWaterLinearizedMomentEquations2D)
+@inline function Trixi.prim2cons(prim,
+                                 equations::ShallowWaterLinearizedMomentEquations2D)
     H = waterheight(prim, equations)
     v1 = prim[2]
     v2 = prim[3]
@@ -426,10 +433,12 @@ end
     hv1 = h * v1
     hv2 = h * v2
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha..., hc..., b)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha...,
+                                                                 hc..., b)
 end
 
-@inline function Trixi.cons2entropy(u, equations::ShallowWaterLinearizedMomentEquations2D)
+@inline function Trixi.cons2entropy(u,
+                                    equations::ShallowWaterLinearizedMomentEquations2D)
     h = waterheight(u, equations)
     v1, v2 = velocities(u, equations)
     ha, hc = moments(u, equations)
@@ -454,20 +463,21 @@ end
     return SVector(w1, w2, w3, w_moments1..., w_moments2..., b)
 end
 
-@inline function Trixi.waterheight(u, equations::ShallowWaterLinearizedMomentEquations2D)
+@inline function Trixi.waterheight(u,
+                                   equations::ShallowWaterLinearizedMomentEquations2D)
     return u[1]
 end
 
 @inline function moments1(u, equations::ShallowWaterLinearizedMomentEquations2D)
     T = eltype(u)
     return SVector{nmoments(equations), T}(u[i]
-                                       for i in (4:(nmoments(equations) + 3)))
+                                           for i in (4:(nmoments(equations) + 3)))
 end
 
 @inline function moments2(u, equations::ShallowWaterLinearizedMomentEquations2D)
     T = eltype(u)
     return SVector{nmoments(equations), T}(u[i]
-                                       for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
+                                           for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
 # RS: no separate moments tuple wrapper here, as the one defined in
@@ -507,7 +517,8 @@ end
     return e
 end
 
-@inline function Trixi.lake_at_rest_error(u, equations::ShallowWaterLinearizedMomentEquations2D)
+@inline function Trixi.lake_at_rest_error(u,
+                                          equations::ShallowWaterLinearizedMomentEquations2D)
     h = waterheight(u, equations)
     b = u[end]
 

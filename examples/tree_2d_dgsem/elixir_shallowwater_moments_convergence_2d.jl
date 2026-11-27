@@ -23,7 +23,9 @@ Dt, Dx, Dy = Differential(t_sym), Differential(x_sym[1]), Differential(x_sym[2])
 ###############################################################################
 # Same manufactured solution as the linearized elixir: same H, v1, v2, btopo, and constant
 # alpha_i=beta_i=1.
-H = 7 + cos(sqrt(2) * 2 * pi * x_sym[1]) * cos(sqrt(2) * 2 * pi * x_sym[2]) * cos(2 * pi * t_sym)
+H = 7 +
+    cos(sqrt(2) * 2 * pi * x_sym[1]) * cos(sqrt(2) * 2 * pi * x_sym[2]) *
+    cos(2 * pi * t_sym)
 v1 = 0.5
 v2 = 0.3
 btopo = 2 + 0.5 * sinpi(sqrt(2) * x_sym[1]) * sinpi(sqrt(2) * x_sym[2])
@@ -42,13 +44,13 @@ sum_alphabeta = sum(h * a[j] * c[j] / (2j + 1) for j in 1:(equations.n_moments))
 
 # Nonlinear tensor-coupling flux terms (A_ijk), one per moment index i.
 A_alphaalpha = [h * sum(equations.A[i, j, k] * a[j] * a[k]
-                        for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
+                    for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
                 for i in 1:(equations.n_moments)]
 A_alphabeta = [h * sum(equations.A[i, j, k] * a[j] * c[k]
-                       for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
+                   for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
                for i in 1:(equations.n_moments)]
 A_betabeta = [h * sum(equations.A[i, j, k] * c[j] * c[k]
-                      for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
+                  for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
               for i in 1:(equations.n_moments)]
 
 # D_i = Dx(h*a[i]) + Dy(h*c[i]) is the nonconservative divergence term, same as the linearized
@@ -56,11 +58,11 @@ A_betabeta = [h * sum(equations.A[i, j, k] * c[j] * c[k]
 D = [Dx(h * a[i]) + Dy(h * c[i]) for i in 1:(equations.n_moments)]
 
 B_alpha = [sum(equations.B[i, j, k] * a[k] * D[j]
+               for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
+           for i in 1:(equations.n_moments)]
+B_beta = [sum(equations.B[i, j, k] * c[k] * D[j]
               for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
           for i in 1:(equations.n_moments)]
-B_beta = [sum(equations.B[i, j, k] * c[k] * D[j]
-             for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
-         for i in 1:(equations.n_moments)]
 
 # Moment equations
 mom_eqs_alpha = [Dt(h * a[i]) + Dx(2 * h * v1 * a[i] + A_alphaalpha[i]) +
@@ -127,14 +129,14 @@ coordinates_max = (sqrt(2.0), sqrt(2.0))
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
                 initial_refinement_level = 4, # matches the thesis' Table 1 iteration starting point
-                                              # (K=2^4), combined with ITERATIONS=7 in the
-                                              # driver script, reaches K=2^10 like the paper.
-                                              # WARNING: 2^10 per direction in 2D is ~1 million
-                                              # elements which are vastly more expensive than 1D's
-                                              # K=2^10 (just 1024 elements)
-                                              # initial_refinement_level must match the BASE_LEVEL in
-                                              # run_convergence_incremental_2d.jl, or the recorded results
-                                              # will be mis-labeled.
+                # (K=2^4), combined with ITERATIONS=7 in the
+                # driver script, reaches K=2^10 like the paper.
+                # WARNING: 2^10 per direction in 2D is ~1 million
+                # elements which are vastly more expensive than 1D's
+                # K=2^10 (just 1024 elements)
+                # initial_refinement_level must match the BASE_LEVEL in
+                # run_convergence_incremental_2d.jl, or the recorded results
+                # will be mis-labeled.
                 periodicity = true)
 
 # create the semi discretization object

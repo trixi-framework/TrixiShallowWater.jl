@@ -24,7 +24,9 @@ Dt, Dx, Dy = Differential(t_sym), Differential(x_sym[1]), Differential(x_sym[2])
 # test exercises both directions' fluxes and nonconservative terms, not just one
 # direction carried along unchanged. period-matched to the domain [0,sqrt(2)] x [0,sqrt(2)],
 # same normalization as the 1D test's b(x), H(x,t).
-H = 7 + cos(sqrt(2) * 2 * pi * x_sym[1]) * cos(sqrt(2) * 2 * pi * x_sym[2]) * cos(2 * pi * t_sym)
+H = 7 +
+    cos(sqrt(2) * 2 * pi * x_sym[1]) * cos(sqrt(2) * 2 * pi * x_sym[2]) *
+    cos(2 * pi * t_sym)
 v1 = 0.5
 v2 = 0.3
 btopo = 2 + 0.5 * sinpi(sqrt(2) * x_sym[1]) * sinpi(sqrt(2) * x_sym[2])
@@ -70,7 +72,6 @@ eqs = [
 ########################################################################################
 # Expand derivatives
 du_exprs = expand_derivatives.(eqs)
-
 
 # Built as one compiled function returning all outputs at once (`build_function` on the whole
 # expression array, the standard Symbolics.jl idiom for multi-output functions) rather than one
@@ -118,14 +119,14 @@ coordinates_max = (sqrt(2.0), sqrt(2.0))
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
                 initial_refinement_level = 4, # iterations starting point (K=2^4), combined with
-                                              # iterations=7 in the driver script (run_convergence_incremental_2d.jl),
-                                              # reaches K=2^10 like the 1d paper.
-                                              # WARNING: 2^10 per direction in 2D is ~1 million
-                                              # elements which are vastly more expensive than 1D's
-                                              # K=2^10 (just 1024 elements)
-                                              # initial_refinement_level must match the BASE_LEVEL in
-                                              # run_convergence_incremental_2d.jl, or the recorded results
-                                              # will be mis-labeled.
+                # iterations=7 in the driver script (run_convergence_incremental_2d.jl),
+                # reaches K=2^10 like the 1d paper.
+                # WARNING: 2^10 per direction in 2D is ~1 million
+                # elements which are vastly more expensive than 1D's
+                # K=2^10 (just 1024 elements)
+                # initial_refinement_level must match the BASE_LEVEL in
+                # run_convergence_incremental_2d.jl, or the recorded results
+                # will be mis-labeled.
                 periodicity = true)
 
 # create the semi discretization object

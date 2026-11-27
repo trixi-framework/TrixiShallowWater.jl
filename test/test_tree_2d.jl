@@ -1014,28 +1014,28 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_convergence_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.0009745199007372722,
+                                0.009976480660965284,
+                                0.009946961890105655,
+                                0.001237785125690564,
+                                0.0012096268620934562,
+                                0.0012454532916095873,
+                                0.001217323290293792,
+                                4.436815460724205e-5
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.0038686842193955684,
+                                0.03497867115061659,
+                                0.03328230035430102,
+                                0.007160390194576038,
+                                0.007462867821567798,
+                                0.0071861586258448185,
+                                0.007497466280682374,
+                                0.00016809958100383326
                             ],
-                            tspan = (0.0, 0.005),
-                            initial_refinement_level = 3,
-                            output_directory = "out")
+                            tspan=(0.0, 0.005),
+                            initial_refinement_level=3,
+                            output_directory="out")
         # Allocation testing is disabled as the symbolic source term computation is known to cause
         # allocations.
     end
@@ -1044,28 +1044,28 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_linearized_moments_convergence_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.0009745377585102253,
+                                0.009976825409987096,
+                                0.00994724402234908,
+                                0.0012113763975467122,
+                                0.0012113763975466992,
+                                0.0012185051964114578,
+                                0.0012185051964114639,
+                                4.436815460724205e-5
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.0038690442918243306,
+                                0.034975522210549226,
+                                0.03327856801146378,
+                                0.007211581831999325,
+                                0.007211581831998437,
+                                0.007234964413413536,
+                                0.007234964413412648,
+                                0.00016809958100383326
                             ],
-                            tspan = (0.0, 0.005),
-                            initial_refinement_level = 3,
-                            output_directory = "out")
+                            tspan=(0.0, 0.005),
+                            initial_refinement_level=3,
+                            output_directory="out")
         # Allocation testing is disabled as the symbolic source term computation is known to cause
         # allocations.
     end
@@ -1074,29 +1074,29 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_smooth_wave_2d.jl"),
                             l2=[
+                                0.030586903512615594,
+                                0.05357383078508252,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.013504059579366767,
+                                0.09159686702282333,
                                 0.0,
                                 0.0,
                                 0.0
                             ],
                             linf=[
+                                0.09302873460707661,
+                                0.131915987156907,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.02373739780659029,
+                                0.11622298881442353,
                                 0.0,
                                 0.0,
                                 0.0
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1106,30 +1106,30 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_smooth_wave_2d.jl"),
                             l2=[
+                                0.0308562364139905,
+                                0.05509712668350676,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.000424286063608788,
+                                0.10814608747251021,
                                 0.0,
                                 0.0,
                                 0.0
                             ],
                             linf=[
+                                0.09397066572062851,
+                                0.13936687174793366,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.001026688169263411,
+                                0.126193075595423,
                                 0.0,
                                 0.0,
                                 0.0
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            source_terms = source_term_manning_friction,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            source_terms=source_term_manning_friction,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1139,29 +1139,29 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_smooth_wave_radial_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.015888056995907587,
+                                0.015448693823957738,
+                                0.018575872524549106,
+                                0.013411055262550618,
+                                0.09308347286628137,
+                                0.03560702906114483,
+                                0.15673623668819558,
                                 0.0
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.1744200617330569,
+                                0.07832919779941153,
+                                0.07590714372930499,
+                                0.0186908151010483,
+                                0.13587010058254215,
+                                0.04553824688627683,
+                                0.20332508179256628,
                                 0.0
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1171,9 +1171,9 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_dam_break_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.11226105442240207,
+                                0.2522947830589421,
+                                0.2523361849464315,
                                 0.0,
                                 0.0,
                                 0.0,
@@ -1181,19 +1181,19 @@ end # SWE-Exner
                                 0.0
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.7317457626129078,
+                                1.705119496617056,
+                                1.7064551623534385,
                                 0.0,
                                 0.0,
                                 0.0,
                                 0.0,
                                 0.0
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1203,29 +1203,29 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_dam_break_moments_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.11227572963954786,
+                                0.25235615151728,
+                                0.2523975551931302,
+                                8.9935234062184e-21,
+                                0.034497469395296104,
+                                8.979177688006805e-21,
+                                0.03449820554385468,
                                 0.0
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
+                                0.731465118292961,
+                                1.7042905454190902,
+                                1.7056239893549914,
+                                1.0894632542092437e-19,
+                                0.2323858517107657,
+                                1.0889458645331424e-19,
+                                0.23206523566960352,
                                 0.0
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1235,29 +1235,29 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_stone_throw_2d.jl"),
                             l2=[
+                                0.039354833303299565,
+                                0.0005165164774960647,
+                                0.0,
+                                0.0004963796696090396,
+                                0.0004963773381456754,
                                 0.0,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.039348114864192846
                             ],
                             linf=[
+                                0.0792517850433696,
+                                0.0012876793476070683,
+                                0.0,
+                                0.001185100130522661,
+                                0.0011850527213462586,
                                 0.0,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.07923157272827874
                             ],
-                            tspan = (0.0, 5.0),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 5.0),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1267,29 +1267,29 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_stone_throw_radial_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.02815590379579521,
+                                0.00015219719804973145,
+                                0.00015219719792438429,
+                                0.00015057628600100023,
+                                0.00015057634232517957,
+                                0.00015057628564365007,
+                                0.0001505763418998697,
+                                0.028155440787289435
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.13356828884214667,
+                                0.0011513635514521256,
+                                0.00115136355028458,
+                                0.0011376650162382507,
+                                0.0011376655980315524,
+                                0.001137665012646117,
+                                0.0011376655937564443,
+                                0.13356559292222758
                             ],
-                            tspan = (0.0, 5.0),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 5.0),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1299,37 +1299,37 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_hydrostatic_euler_2d.jl"),
                             l2=[
+                                8.873082572259883e-6,
+                                4.204452597880407e-9,
+                                0.0,
+                                3.157056468350097e-7,
+                                8.468135759102748e-8,
+                                1.5097246749951763e-8,
+                                4.570401670594601e-9,
                                 0.0,
                                 0.0,
                                 0.0,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                8.870900495974975e-6
                             ],
                             linf=[
+                                1.819788930879085e-5,
+                                2.0467740086127506e-8,
+                                0.0,
+                                8.198417915591949e-7,
+                                2.1346623061552217e-7,
+                                3.9967786991026294e-8,
+                                9.257681589017576e-9,
                                 0.0,
                                 0.0,
                                 0.0,
                                 0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                1.8196237136614002e-5
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
@@ -1339,43 +1339,42 @@ end # SWE-Exner
         @test_trixi_include(joinpath(EXAMPLES_DIR,
                                      "elixir_shallowwater_moments_hydrostatic_euler_xy_2d.jl"),
                             l2=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.001101516442804392,
+                                0.0031269217478515792,
+                                0.002506089568113427,
+                                0.0005764100430873173,
+                                0.0002031774576530849,
+                                6.182963631685689e-5,
+                                1.3808248762294352e-5,
+                                0.0014723501214556583,
+                                0.0004659103383860182,
+                                0.00012300683194233454,
+                                2.796257002730899e-5,
+                                0.001215338269689692
                             ],
                             linf=[
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0,
-                                0.0
+                                0.005019483681584558,
+                                0.018587287341758407,
+                                0.017345409643048537,
+                                0.001794137680942387,
+                                0.0008434901538103973,
+                                0.0002088122179753401,
+                                7.060762587120825e-5,
+                                0.004797982076801377,
+                                0.0017252773646320163,
+                                0.0005398758742380973,
+                                0.00013014584201174626,
+                                0.004433300117187899
                             ],
-                            tspan = (0.0, 0.1),
-                            initial_refinement_level = 3,
-                            output_directory = "out",
-                            replace_assignments_recursive = true)
+                            tspan=(0.0, 0.1),
+                            initial_refinement_level=3,
+                            output_directory="out",
+                            replace_assignments_recursive=true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 end # SWME 2D
-
 end # TreeMesh2D
 
 # Clean up afterwards: delete TrixiShallowWater.jl output directory

@@ -79,7 +79,7 @@ function initial_condition_hydrostatic_euler_2d(x, t,
                                                                  ShallowWaterLinearizedMomentEquations2D})
     x1 = x[1]
     H = H0_profile(x1)   # H here is the depth (matches the paper's H_0), not the total
-                        # surface height
+    # surface height
 
     g = equations.gravity
     b = zb_profile(x1, g)
@@ -87,11 +87,11 @@ function initial_condition_hydrostatic_euler_2d(x, t,
     eta = H + b  # prim2cons needs the total surface height, not the depth alone
 
     v1 = HE_ALPHA / H   # depth-averaged velocity, u_m = alpha/H (derived analytically from
-                        # integrating the exact profile)
+    # integrating the exact profile)
     v2 = 0.0
 
     a = zeros(equations.n_moments)
-    for i in 1:equations.n_moments
+    for i in 1:(equations.n_moments)
         a[i] = project_alpha_i(x1, i, v1)
     end
     c = zeros(equations.n_moments)   # y-independent: beta_i = 0

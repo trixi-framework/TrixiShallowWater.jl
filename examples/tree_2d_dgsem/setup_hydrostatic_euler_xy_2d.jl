@@ -34,7 +34,7 @@ end
     xi = HE2_ALPHA1 * x1 + HE2_ALPHA2 * x2
     H = H0_profile_xy(xi)
     correction = (HE2_ALPHA1^2 + HE2_ALPHA2^2) * HE2_BETA^2 /
-                (2 * gravity * sin(HE2_BETA * H)^2)
+                 (2 * gravity * sin(HE2_BETA * H)^2)
     return HE2_ZBAR - H - correction
 end
 
@@ -55,7 +55,8 @@ function project_moment_i_xy(x1, x2, i, alpha_dir, u_m)
     for m in 1:M
         xiz = 0.5 * (nodes[m] + 1)
         phi_i, _ = TrixiShallowWater.shifted_legendre_polynomial_and_derivative(i, xiz)
-        integral += (u_exact_profile_xy(x1, x2, xiz, alpha_dir) - u_m) * phi_i * weights[m] * 0.5
+        integral += (u_exact_profile_xy(x1, x2, xiz, alpha_dir) - u_m) * phi_i *
+                    weights[m] * 0.5
     end
     return (2 * i + 1) * integral
 end
@@ -72,15 +73,15 @@ function initial_condition_hydrostatic_euler_xy_2d(x, t,
     eta = H + b   # prim2cons needs the total surface height, not the depth alone
 
     v1 = HE2_ALPHA1 / H   # depth-averaged u_m: same alpha/H simplification as the 2D case,
-                         # now with alpha1 in place of the single alpha
+    # now with alpha1 in place of the single alpha
     v2 = HE2_ALPHA2 / H   # depth-averaged v_m nonzero here, unlike
-                         # setup_hydrostatic_euler_2d.jl
+    # setup_hydrostatic_euler_2d.jl
 
     a = zeros(equations.n_moments)   # alpha_i, projected from u's profile
     c = zeros(equations.n_moments)   # beta_i, projected from v's profile
-                                    # nonzero here (in fact exactly (alpha2/alpha1)*a, given
-                                    # u and v share the same z-shape up to that prefactor)
-    for i in 1:equations.n_moments
+    # nonzero here (in fact exactly (alpha2/alpha1)*a, given
+    # u and v share the same z-shape up to that prefactor)
+    for i in 1:(equations.n_moments)
         a[i] = project_moment_i_xy(x1, x2, i, HE2_ALPHA1, v1)
         c[i] = project_moment_i_xy(x1, x2, i, HE2_ALPHA2, v2)
     end

@@ -74,26 +74,26 @@ struct ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT <: Real,
     nman::RealT   # Manning roughness coefficient
 
     function ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT, Array3, Array2}(gravity::RealT,
-                                                                                    H0::RealT,
-                                                                                    n_moments::Integer,
-                                                                                    A::Array3,
-                                                                                    B::Array3,
-                                                                                    C::Array2,
-                                                                                    nu::RealT,
-                                                                                    lambda::RealT,
-                                                                                    rho::RealT,
-                                                                                    nman::RealT) where {
-                                                                                                        NVARS,
-                                                                                                        NMOMENTS,
-                                                                                                        RealT <:
-                                                                                                        Real,
-                                                                                                        Array3 <:
-                                                                                                        AbstractArray{RealT,
-                                                                                                                      3},
-                                                                                                        Array2 <:
-                                                                                                        AbstractArray{RealT,
-                                                                                                                      2}
-                                                                                                        }
+                                                                                   H0::RealT,
+                                                                                   n_moments::Integer,
+                                                                                   A::Array3,
+                                                                                   B::Array3,
+                                                                                   C::Array2,
+                                                                                   nu::RealT,
+                                                                                   lambda::RealT,
+                                                                                   rho::RealT,
+                                                                                   nman::RealT) where {
+                                                                                                       NVARS,
+                                                                                                       NMOMENTS,
+                                                                                                       RealT <:
+                                                                                                       Real,
+                                                                                                       Array3 <:
+                                                                                                       AbstractArray{RealT,
+                                                                                                                     3},
+                                                                                                       Array2 <:
+                                                                                                       AbstractArray{RealT,
+                                                                                                                     2}
+                                                                                                       }
         new(gravity, H0, n_moments, A, B, C, nu, lambda, rho, nman)
     end
 end
@@ -109,7 +109,7 @@ function ShallowWaterMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,
 
     # Extract number of moments and variables
     NMOMENTS = n_moments    #n_moments/NMOMENTS is the number of basis functions (moments per dimension)
-    NVARS =  2 * NMOMENTS + 4    # (h, hv1, hv2, a1, ..., an_moments, c1, ..., cn_moments, b) #RP: changed number of varibales
+    NVARS = 2 * NMOMENTS + 4    # (h, hv1, hv2, a1, ..., an_moments, c1, ..., cn_moments, b) #RP: changed number of varibales
 
     # Compute moment matrices
     B = compute_B_tensor(n_moments)
@@ -118,15 +118,15 @@ function ShallowWaterMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,
     Array3 = promote_type(typeof(A), typeof(B))
     Array2 = typeof(C)
     return ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT, Array3, Array2}(gravity,
-                                                                 H0,
-                                                                 n_moments,
-                                                                 A,
-                                                                 B,
-                                                                 C,
-                                                                 nu,
-                                                                 lambda,
-                                                                 rho,
-                                                                 nman)
+                                                                                 H0,
+                                                                                 n_moments,
+                                                                                 A,
+                                                                                 B,
+                                                                                 C,
+                                                                                 nu,
+                                                                                 lambda,
+                                                                                 rho,
+                                                                                 nman)
 end
 
 @inline function Base.real(::ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT}) where {
@@ -144,7 +144,8 @@ function Trixi.varnames(::typeof(cons2cons), equations::ShallowWaterMomentEquati
     conservative_moments_a = ntuple(n -> "ha" * string(n), Val(nmoments(equations)))
     conservative_moments_c = ntuple(n -> "hc" * string(n), Val(nmoments(equations)))
 
-    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c..., "b")
+    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c...,
+            "b")
 end
 
 # We use the total layer heights, H = ∑h + b as primitive variables for easier visualization and setting initial
@@ -209,21 +210,23 @@ end
     sum_a = sum(a)
     sum_c = sum(c)
 
-    friction_v1 = -equations.rho * equations.gravity * ((equations.nman^2) / h^(1 / 3)) *
-                 (v1 + sum_a) * abs(v1 + sum_a)
-    friction_v2 = -equations.rho * equations.gravity * ((equations.nman^2) / h^(1 / 3)) *
-                 (v2 + sum_c) * abs(v2 + sum_c)
+    friction_v1 = -equations.rho * equations.gravity *
+                  ((equations.nman^2) / h^(1 / 3)) *
+                  (v1 + sum_a) * abs(v1 + sum_a)
+    friction_v2 = -equations.rho * equations.gravity *
+                  ((equations.nman^2) / h^(1 / 3)) *
+                  (v2 + sum_c) * abs(v2 + sum_c)
 
     friction_mom1 = MVector{nmoments(equations), real(equations)}(undef)
     friction_mom2 = MVector{nmoments(equations), real(equations)}(undef)
 
     for i in eachmoment(equations)
         friction_mom1[i] = -(2 * i + 1) * equations.rho * equations.gravity *
-                          ((equations.nman^2) / h^(1 / 3)) * (v1 + sum_a) *
-                          abs(v1 + sum_a)
+                           ((equations.nman^2) / h^(1 / 3)) * (v1 + sum_a) *
+                           abs(v1 + sum_a)
         friction_mom2[i] = -(2 * i + 1) * equations.rho * equations.gravity *
-                          ((equations.nman^2) / h^(1 / 3)) * (v2 + sum_c) *
-                          abs(v2 + sum_c)
+                           ((equations.nman^2) / h^(1 / 3)) * (v2 + sum_c) *
+                           abs(v2 + sum_c)
         for j in eachmoment(equations)
             friction_mom1[i] += -equations.nu / h * equations.C[i, j] * a[j]
             friction_mom2[i] += -equations.nu / h * equations.C[i, j] * c[j]
@@ -264,10 +267,10 @@ For details see Section 9.2.5 of the book:
     b = u_inner[end]
 
     if orientation == 1
-    # wall normal is the x-direction: flip hv1 and every a-moment, keep hv2/c-moments
+        # wall normal is the x-direction: flip hv1 and every a-moment, keep hv2/c-moments
         u_boundary = SVector(h, -hv1, hv2, (-ha)..., hc..., b)
     else
-    # wall normal is the y-direction: flip hv2 and every c-moment, keep hv1/a-moments
+        # wall normal is the y-direction: flip hv2 and every c-moment, keep hv1/a-moments
         u_boundary = SVector(h, hv1, -hv2, ha..., (-hc)..., b)
     end
 
@@ -328,10 +331,8 @@ end
             j in eachmoment(equations),
             k in eachmoment(equations)
 
-
             f_moments1[i] += equations.A[i, j, k] * ha[j] * a[k]
             f_moments2[i] += equations.A[i, j, k] * ha[j] * c[k]
-
         end
     else
         f1 = hv2
@@ -349,17 +350,18 @@ end
             j in eachmoment(equations),
             k in eachmoment(equations)
 
-        # FIX: was `c[j] * a[k]` / `c[j] * c[k]`: missing an h factor (same issue as the
-        # x-direction block above) AND the wrong variables: matching flux_careaga_etal's
-        # verified y-direction pattern (ha_avg[j]*c_avg[k], hc_avg[j]*c_avg[k]), f_moments1
-        # here needs ha (not c) as its conservative factor
+            # FIX: was `c[j] * a[k]` / `c[j] * c[k]`: missing an h factor (same issue as the
+            # x-direction block above) AND the wrong variables: matching flux_careaga_etal's
+            # verified y-direction pattern (ha_avg[j]*c_avg[k], hc_avg[j]*c_avg[k]), f_moments1
+            # here needs ha (not c) as its conservative factor
             f_moments1[i] += equations.A[i, j, k] * ha[j] * c[k]
             f_moments2[i] += equations.A[i, j, k] * hc[j] * c[k]
-
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 """
@@ -374,9 +376,9 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
 `FluxPlusDissipation(flux_careaga_etal, DissipationLocalLaxFriedrichs()), flux_nonconservative_careaga_etal`.
 """
 @inline function flux_careaga_etal(u_ll,
-                         u_rr,
-                         orientation::Integer,
-                         equations::ShallowWaterMomentEquations2D)  #
+                                   u_rr,
+                                   orientation::Integer,
+                                   equations::ShallowWaterMomentEquations2D)  #
     # Unpack left and right state
     h_ll = waterheight(u_ll, equations)
     h_rr = waterheight(u_rr, equations)
@@ -424,9 +426,9 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
 
         # Compute the moment fluxes.
         f_moments1 .= hv1_avg * a_avg +
-                                                                ha_avg * v1_avg
+                      ha_avg * v1_avg
         f_moments2 .= hv1_avg * c_avg +
-                                                                ha_avg * v2_avg
+                      ha_avg * v2_avg
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -446,9 +448,9 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
 
         # Compute the moment fluxes.
         f_moments1 .= v1_avg * hc_avg +
-                                                                a_avg * hv2_avg
+                      a_avg * hv2_avg
         f_moments2 .= hv2_avg * c_avg +
-                                                                hc_avg * v2_avg
+                      hc_avg * v2_avg
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -459,7 +461,9 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 """
@@ -473,9 +477,9 @@ and the nonconservative pressure formulation [`ShallowWaterMomentEquations2D`](@
 When the bottom topography is nonzero this scheme will be well-balanced when used with [`flux_careaga_etal`](@ref).
 """
 @inline function flux_nonconservative_careaga_etal(u_ll,
-                                         u_rr,
-                                         orientation::Integer,
-                                         equations::ShallowWaterMomentEquations2D)  #RP: change type of equations
+                                                   u_rr,
+                                                   orientation::Integer,
+                                                   equations::ShallowWaterMomentEquations2D)  #RP: change type of equations
     # Unpack left and right state
     h_ll = waterheight(u_ll, equations)
     h_rr = waterheight(u_rr, equations)
@@ -538,7 +542,9 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3, f_moments1..., f_moments2...,0)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3,
+                                                                 f_moments1...,
+                                                                 f_moments2..., 0)
 end
 
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
@@ -584,8 +590,10 @@ end
     h_avg = 0.5 * (u_ll[1] + u_rr[1])
     v1_avg = 0.5 * (velocity1(u_ll, equations) + velocity1(u_rr, equations))
     v2_avg = 0.5 * (velocity2(u_ll, equations) + velocity2(u_rr, equations))
-    a_avg = 0.5 * (moments1(u_ll, equations) / u_ll[1] + moments1(u_rr, equations) / u_rr[1])
-    c_avg = 0.5 * (moments2(u_ll, equations) / u_ll[1] + moments2(u_rr, equations) / u_rr[1])
+    a_avg = 0.5 *
+            (moments1(u_ll, equations) / u_ll[1] + moments1(u_rr, equations) / u_rr[1])
+    c_avg = 0.5 *
+            (moments2(u_ll, equations) / u_ll[1] + moments2(u_rr, equations) / u_rr[1])
 
     g = equations.gravity
 
@@ -627,15 +635,13 @@ end
     # calculate the wave celerity
     c1 = c2 = max(0.0, equations.gravity * h)
     for i in eachmoment(equations)
-
         c1 += (3 * (ha[i] / h)^2) / (2 * i + 1)
         c2 += (3 * (hc[i] / h)^2) / (2 * i + 1)
     end
     c1 = sqrt(c1)
     c2 = sqrt(c2)
 
-
-    return (abs(v1) + c1),(abs(v2) + c2)
+    return (abs(v1) + c1), (abs(v2) + c2)
 end
 
 # Less "cautious", i.e., less overestimating `λ_max` compared to `max_abs_speed_naive`
@@ -660,7 +666,6 @@ end
         v_ll = velocity2(u_ll, equations)
         v_rr = velocity2(u_rr, equations)
     end
-
 
     # Calculate the wave celerity on the left and right
     c_ll = max(0.0, equations.gravity * h_ll)
@@ -689,7 +694,8 @@ end
     v1 = velocity1(u, equations)
     v2 = velocity2(u, equations)
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c..., b)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c...,
+                                                                 b)
 end
 
 # Convert primitive to conservative variables
@@ -710,7 +716,8 @@ end
     hv1 = h * v1
     hv2 = h * v2
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha..., hc..., b)
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha...,
+                                                                 hc..., b)
 end
 
 # Convert conservative variables to entropy variables
@@ -749,13 +756,13 @@ end
 @inline function moments1(u, equations::ShallowWaterMomentEquations2D)
     T = eltype(u)
     return SVector{nmoments(equations), T}(u[i]
-                                       for i in (4:(nmoments(equations) + 3)))
+                                           for i in (4:(nmoments(equations) + 3)))
 end
 
 @inline function moments2(u, equations::ShallowWaterMomentEquations2D)
     T = eltype(u)
     return SVector{nmoments(equations), T}(u[i]
-                                       for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
+                                           for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
 @inline function moments(u,
@@ -821,7 +828,8 @@ end
                          equations::Union{ShallowWaterMomentEquations2D,
                                           ShallowWaterLinearizedMomentEquations2D})
     w = cons2entropy(u, equations)
-    P = source_term_newtonian_slip_friction(u, zero(real(equations)), zero(real(equations)),
+    P = source_term_newtonian_slip_friction(u, zero(real(equations)),
+                                            zero(real(equations)),
                                             equations)
     return w' * P
 end

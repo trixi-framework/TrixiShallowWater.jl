@@ -70,8 +70,8 @@ coordinates_max = (1.0, 1.0)
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
                 initial_refinement_level = 8, # matches the 1D paper's literal K=256 default
-                                              # (used as-is by Figures 1 and 3, Figure 2
-                                              # overrides this directly in its own run script).
+                # (used as-is by Figures 1 and 3, Figure 2
+                # overrides this directly in its own run script).
                 periodicity = true)
 
 # create the semi discretization object

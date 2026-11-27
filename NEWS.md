@@ -63,6 +63,7 @@ for human readability.
 - New boundary conditions `BoundaryConditionWaterHeight` and `BoundaryConditionMomentum` now
   available for the `ShallowWaterEquationsWetDry` to impose either the water height or the momentum
   at the boundary. [#91]
+- New equation types `ShallowWaterMomentEquations2D` and `ShallowWaterLinearizedMomentEquations2D` have been added.
 
 #### Changed
 
