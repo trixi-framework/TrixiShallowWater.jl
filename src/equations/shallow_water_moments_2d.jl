@@ -729,13 +729,15 @@ end
 end
 
 @inline function moments1(u, equations::ShallowWaterMomentEquations2D)
-    return SVector{nmoments(equations), real(equations)}(u[i]
-                                                         for i in (4:(nmoments(equations) + 3)))
+    T = eltype(u)
+    return SVector{nmoments(equations), T}(u[i]
+                                       for i in (4:(nmoments(equations) + 3)))
 end
 
 @inline function moments2(u, equations::ShallowWaterMomentEquations2D)
-    return SVector{nmoments(equations), real(equations)}(u[i]
-                                                         for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
+    T = eltype(u)
+    return SVector{nmoments(equations), T}(u[i]
+                                       for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
 @inline function moments(u,
@@ -775,7 +777,7 @@ end
     g = equations.gravity
 
     # Calculate the total energy for the mean flow
-    e = 0.5 * (h * v1^2 + v2^2 + g * h^2) + g * h * b
+    e = 0.5 * (h * v1^2 + h * v2^2 + g * h^2) + g * h * b
 
     # add the contribution from moments
     for i in eachmoment(equations)

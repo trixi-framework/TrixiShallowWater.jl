@@ -463,13 +463,15 @@ end
 end
 
 @inline function moments1(u, equations::ShallowWaterLinearizedMomentEquations2D)
-    return SVector{nmoments(equations), real(equations)}(u[i]
-                                                         for i in (4:(nmoments(equations) + 3)))
+    T = eltype(u)
+    return SVector{nmoments(equations), T}(u[i]
+                                       for i in (4:(nmoments(equations) + 3)))
 end
 
 @inline function moments2(u, equations::ShallowWaterLinearizedMomentEquations2D)
-    return SVector{nmoments(equations), real(equations)}(u[i]
-                                                         for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
+    T = eltype(u)
+    return SVector{nmoments(equations), T}(u[i]
+                                       for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
 # RS: no separate moments tuple wrapper here, as the one defined in
