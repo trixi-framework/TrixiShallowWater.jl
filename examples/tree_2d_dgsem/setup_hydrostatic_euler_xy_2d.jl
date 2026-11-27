@@ -1,12 +1,5 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # (x,y)-varying extension to setup_hydrostatic_euler_2d.jl, using the general 3D
@@ -18,7 +11,7 @@ include("../src/equations/moment_matrices_temp.jl")
 #
 # Domain: [0,2*pi] x [0,2*pi] (a square, as Trixi's TreeMesh requires), chosen so that
 # xi=x+2y is exactly periodic on both boundaries (Lx=2*pi and alpha2*Ly=2*(2*pi)=4*pi, both
-# multiples of sin's own period). 
+# multiples of sin's own period).
 
 equations = ShallowWaterMomentEquations2D(gravity = 9.812, H0 = 0.0, n_moments = 4)
 
@@ -57,11 +50,11 @@ end
 # velocity component (u or v) is passed in via alpha_dir
 function project_moment_i_xy(x1, x2, i, alpha_dir, u_m)
     M = 10
-    nodes, weights = gauss_nodes_weights(M)
+    nodes, weights = Trixi.gauss_nodes_weights(M)
     integral = 0.0
     for m in 1:M
         xiz = 0.5 * (nodes[m] + 1)
-        phi_i, _ = shifted_legendre_polynomial_and_derivative(i, xiz)
+        phi_i, _ = TrixiShallowWater.shifted_legendre_polynomial_and_derivative(i, xiz)
         integral += (u_exact_profile_xy(x1, x2, xiz, alpha_dir) - u_m) * phi_i * weights[m] * 0.5
     end
     return (2 * i + 1) * integral
@@ -84,7 +77,7 @@ function initial_condition_hydrostatic_euler_xy_2d(x, t,
                          # setup_hydrostatic_euler_2d.jl
 
     a = zeros(equations.n_moments)   # alpha_i, projected from u's profile
-    c = zeros(equations.n_moments)   # beta_i, projected from v's profile 
+    c = zeros(equations.n_moments)   # beta_i, projected from v's profile
                                     # nonzero here (in fact exactly (alpha2/alpha1)*a, given
                                     # u and v share the same z-shape up to that prefactor)
     for i in 1:equations.n_moments
@@ -100,20 +93,19 @@ initial_condition = initial_condition_hydrostatic_euler_xy_2d
 ###############################################################################
 # Get the DG approximation space: smooth stationary solution, no shock-capturing needed
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
 basis = LobattoLegendreBasis(3)
 solver = DGSEM(basis, surface_flux, VolumeIntegralFluxDifferencing(volume_flux))
 
 ###############################################################################
-# Domain [0,2*pi] x [0,pi] 
+# Domain [0,2*pi] x [0,pi]
 
 coordinates_min = (0.0, 0.0)
 coordinates_max = (Float64(2 * pi), Float64(2 * pi))
-
 
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,

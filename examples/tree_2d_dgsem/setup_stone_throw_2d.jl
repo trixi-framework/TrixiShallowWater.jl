@@ -1,12 +1,5 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Setup-only file for the 2D lake-at-rest (stone throw) test: builds mesh, equations, solver,
@@ -18,7 +11,6 @@ include("../src/equations/moment_matrices_temp.jl")
 # time a plotting script "reloaded" the restart file.
 
 equations = ShallowWaterMomentEquations2D(gravity = 9.812, H0 = 1.75, n_moments = 2)
-
 
 function initial_condition_stone_throw_2d(x, t,
                                           equations::Union{ShallowWaterMomentEquations2D,
@@ -44,7 +36,7 @@ function initial_condition_stone_throw_2d(x, t,
     end
 
     # Bottom topography depends on x only, b(x) = exp(-x^2/2) as in the 1D test, so that the
-    # whole configuration is y-independent and reduces exactly to the 1D problem. 
+    # whole configuration is y-independent and reduces exactly to the 1D problem.
     b = exp(-0.5 * x[1]^2)
 
     h = H - b
@@ -57,10 +49,10 @@ initial_condition = initial_condition_stone_throw_2d
 ###############################################################################
 # Get the DG approximation space
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
 # NOTE: u[2] (=hv1) alone as the shock-capturing indicator mirrors the 1D elixir's choice.
 # This is sufficient here because the data is y-independent, so hv2 is identically zero. The
@@ -87,7 +79,7 @@ coordinates_max = (4.0, 4.0)
 
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
-                initial_refinement_level = 6, # 2^refinement_level per direction 
+                initial_refinement_level = 6, # 2^refinement_level per direction
                                               # matching the 1D test's level=6 for direct
                                               # comparability.
                 periodicity = true)

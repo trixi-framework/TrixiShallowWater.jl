@@ -2,13 +2,6 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 using Trixi
 using TrixiShallowWater
 using Symbolics
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Semidiscretization of the 2D shallow water linearized moment equations to test convergence
@@ -48,7 +41,7 @@ sum_alpha = sum(h * a[j]^2 / (2j + 1) for j in 1:(equations.n_moments))
 sum_beta = sum(h * c[j]^2 / (2j + 1) for j in 1:(equations.n_moments))
 sum_alphabeta = sum(h * a[j] * c[j] / (2j + 1) for j in 1:(equations.n_moments))
 
-# Additional moment equations. 
+# Additional moment equations.
 D = [Dx(h * a[i]) + Dy(h * c[i]) for i in 1:(equations.n_moments)]
 
 mom_eqs_alpha = [Dt(h * a[i]) + Dx(2 * h * v1 * a[i]) + Dy(h * v1 * c[i] + h * v2 * a[i]) -
@@ -78,10 +71,10 @@ eqs = [
 # Expand derivatives
 du_exprs = expand_derivatives.(eqs)
 
- 
+
 # Built as one compiled function returning all outputs at once (`build_function` on the whole
 # expression array, the standard Symbolics.jl idiom for multi-output functions) rather than one
-# separate function per equation. 
+# separate function per equation.
 # `const` makes the resulting function properly type-stable (needed for correctness under multithreading)
 # the `@isdefined` guard is required because `convergence_test` re-includes this file once per
 # refinement level, and redeclaring the same `const` twice in one session is an error.
@@ -109,10 +102,10 @@ initial_condition = initial_condition_convergence_2d
 
 ###############################################################################
 # Get the DG approximation space
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 solver = DGSEM(polydeg = 3,
                surface_flux = surface_flux,
                volume_integral = VolumeIntegralFluxDifferencing(volume_flux))
@@ -124,14 +117,14 @@ coordinates_min = (0.0, 0.0)
 coordinates_max = (sqrt(2.0), sqrt(2.0))
 mesh = TreeMesh(coordinates_min,
                 coordinates_max,
-                initial_refinement_level = 4, # iterations starting point (K=2^4), combined with 
+                initial_refinement_level = 4, # iterations starting point (K=2^4), combined with
                                               # iterations=7 in the driver script (run_convergence_incremental_2d.jl),
                                               # reaches K=2^10 like the 1d paper.
                                               # WARNING: 2^10 per direction in 2D is ~1 million
                                               # elements which are vastly more expensive than 1D's
                                               # K=2^10 (just 1024 elements)
-                                              # initial_refinement_level must match the BASE_LEVEL in 
-                                              # run_convergence_incremental_2d.jl, or the recorded results 
+                                              # initial_refinement_level must match the BASE_LEVEL in
+                                              # run_convergence_incremental_2d.jl, or the recorded results
                                               # will be mis-labeled.
                 periodicity = true)
 
@@ -150,7 +143,7 @@ tspan = (0.0, 0.05)
 ode = semidiscretize(semi, tspan)
 
 summary_callback = SummaryCallback()
- 
+
 # Every elixir type gets its own non-colliding default instead of the generic "out", this avoids accidental overwrites if multiple elixirs are run in the same directory.
 output_directory = "out_convergence_linear"
 

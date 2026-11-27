@@ -1,12 +1,5 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Comparison against the exact stationary solution of the hydrostatic Euler system given
@@ -24,14 +17,14 @@ include("../src/equations/moment_matrices_temp.jl")
 #      faithfully as its N-moment truncation allows.
 #   2. Runs SWME from that initial condition.
 #   3. Compares SWME's own surface velocity (u_m + sum_i alpha_i*(-1)^i, using the identity
-#      phi_i(1)=(-1)^i for these basis functions) against the exact solution's surface value 
+#      phi_i(1)=(-1)^i for these basis functions) against the exact solution's surface value
 #      which, since the exact solution is STATIONARY, never changes, making this a clean
 #      "does the discrete scheme preserve a genuinely non-trivial, velocity-bearing steady
 #      state" test, complementary to the lake-at-rest tests (which use a trivial, at-rest
 #      steady state).
 #
 # y-independent (v_m=beta_i=0 throughout): the exact solution itself is inherently 2D in
-# (x,z), with no y-dependence, so this is the direct comparison. 
+# (x,z), with no y-dependence, so this is the direct comparison.
 
 # N=2 and N=4 give the same errors for this test.
 equations = ShallowWaterMomentEquations2D(gravity = 9.812, H0 = 0.0, n_moments = 4)
@@ -66,16 +59,16 @@ end
 
 # Numerically project (u_exact_profile - u_m) onto the i-th shifted Legendre polynomial, using
 # the same basis functions and quadrature machinery already defined in
-# moment_matrices_temp.jl (shifted_legendre_polynomial_and_derivative, gauss_nodes_weights) 
+# src/equations/moment_matrices.jl (shifted_legendre_polynomial_and_derivative, gauss_nodes_weights)
 # guarantees consistency with the basis SWME itself actually uses, rather than an independent
 # reimplementation that could silently drift out of sync with it.
 function project_alpha_i(x1, i, u_m)
     M = 10   # enough nodes for this smooth integrand
-    nodes, weights = gauss_nodes_weights(M)
+    nodes, weights = Trixi.gauss_nodes_weights(M)
     integral = 0.0
     for m in 1:M
         xi = 0.5 * (nodes[m] + 1)   # map [-1,1] -> [0,1]
-        phi_i, _ = shifted_legendre_polynomial_and_derivative(i, xi)
+        phi_i, _ = TrixiShallowWater.shifted_legendre_polynomial_and_derivative(i, xi)
         integral += (u_exact_profile(x1, xi) - u_m) * phi_i * weights[m] * 0.5
     end
     return (2 * i + 1) * integral
@@ -111,10 +104,10 @@ initial_condition = initial_condition_hydrostatic_euler_2d
 ###############################################################################
 # Get the DG approximation space: smooth stationary solution, no shock-capturing needed.
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
 basis = LobattoLegendreBasis(3)
 solver = DGSEM(basis, surface_flux, VolumeIntegralFluxDifferencing(volume_flux))

@@ -3,9 +3,9 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 ###############################################################################
 # 2D lake-at-rest test: radial perturbation, radial bathymetry, 2D-aware indicator.
 #
-# Same restart/callback structure as elixir_shallowwater_moments_stone_throw_2d.jl 
+# Same restart/callback structure as elixir_shallowwater_moments_stone_throw_2d.jl
 
-trixi_include(joinpath(@__DIR__, "setup_stone_throw_radial_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_stone_throw_radial_2d.jl"))
 
 ###############################################################################
 # ODE solver

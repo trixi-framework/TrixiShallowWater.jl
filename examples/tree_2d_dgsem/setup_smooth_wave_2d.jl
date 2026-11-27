@@ -1,12 +1,5 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Setup-only file for the smooth-wave-with-friction test (Example 1): builds mesh,
@@ -45,10 +38,10 @@ initial_condition = initial_condition_smooth_periodic_wave_2d
 ###############################################################################
 # Get the DG approximation space
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
 indicator_var(u, equations) = u[2]^3
 
@@ -82,7 +75,7 @@ mesh = TreeMesh(coordinates_min,
                 periodicity = true)
 
 # create the semi discretization object
-source_terms = TrixiShallowWater.source_term_bottom_friction
+source_terms = source_term_newtonian_slip_friction
 semi = SemidiscretizationHyperbolic(mesh, equations, initial_condition, solver;
                                     source_terms = source_terms,
                                     boundary_conditions = boundary_condition_periodic)

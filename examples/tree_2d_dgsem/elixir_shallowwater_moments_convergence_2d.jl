@@ -2,13 +2,6 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 using Trixi
 using TrixiShallowWater
 using Symbolics
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Semidiscretization of the 2D full nonlinear shallow water moment equations (SWME)
@@ -16,7 +9,7 @@ include("../src/equations/moment_matrices_temp.jl")
 # elixir_shallowwater_linearized_moments_convergence_2d.jl.
 #
 # The moment equations here include the A_ijk/B_ijk tensor-coupling terms the linearized model
-# drops entirely 
+# drops entirely
 equations = ShallowWaterMomentEquations2D(gravity = 9.81, n_moments = 2)
 
 ### Create manufactured solution for method of manufactured solutions (MMS)
@@ -29,7 +22,7 @@ Dt, Dx, Dy = Differential(t_sym), Differential(x_sym[1]), Differential(x_sym[2])
 ## Initial condition
 ###############################################################################
 # Same manufactured solution as the linearized elixir: same H, v1, v2, btopo, and constant
-# alpha_i=beta_i=1. 
+# alpha_i=beta_i=1.
 H = 7 + cos(sqrt(2) * 2 * pi * x_sym[1]) * cos(sqrt(2) * 2 * pi * x_sym[2]) * cos(2 * pi * t_sym)
 v1 = 0.5
 v2 = 0.3
@@ -42,12 +35,12 @@ init = [H, v1, v2, a..., c..., btopo]
 
 ## PDE
 ###############################################################################
-# Precompute the moment sums (Psi_aa, Psi_bb, Psi_ab)  
+# Precompute the moment sums (Psi_aa, Psi_bb, Psi_ab)
 sum_alpha = sum(h * a[j]^2 / (2j + 1) for j in 1:(equations.n_moments))
 sum_beta = sum(h * c[j]^2 / (2j + 1) for j in 1:(equations.n_moments))
 sum_alphabeta = sum(h * a[j] * c[j] / (2j + 1) for j in 1:(equations.n_moments))
 
-# Nonlinear tensor-coupling flux terms (A_ijk), one per moment index i.  
+# Nonlinear tensor-coupling flux terms (A_ijk), one per moment index i.
 A_alphaalpha = [h * sum(equations.A[i, j, k] * a[j] * a[k]
                         for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
                 for i in 1:(equations.n_moments)]
@@ -69,7 +62,7 @@ B_beta = [sum(equations.B[i, j, k] * c[k] * D[j]
              for j in 1:(equations.n_moments), k in 1:(equations.n_moments))
          for i in 1:(equations.n_moments)]
 
-# Moment equations 
+# Moment equations
 mom_eqs_alpha = [Dt(h * a[i]) + Dx(2 * h * v1 * a[i] + A_alphaalpha[i]) +
                  Dy(h * v1 * c[i] + h * v2 * a[i] + A_alphabeta[i]) -
                  v1 * D[i] + B_alpha[i]
@@ -80,7 +73,7 @@ mom_eqs_beta = [Dt(h * c[i]) + Dx(h * v1 * c[i] + h * v2 * a[i] + A_alphabeta[i]
                 v2 * D[i] + B_beta[i]
                 for i in 1:(equations.n_moments)]
 
-# PDE Source Terms.  
+# PDE Source Terms.
 eqs = [
     Dt(h) + Dx(h * v1) + Dy(h * v2),
     Dt(h * v1) + Dx(h * v1^2 + sum_alpha) + Dy(h * v1 * v2 + sum_alphabeta) +
@@ -118,10 +111,10 @@ initial_condition = initial_condition_convergence_2d
 
 ###############################################################################
 # Get the DG approximation space
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 solver = DGSEM(polydeg = 3,
                surface_flux = surface_flux,
                volume_integral = VolumeIntegralFluxDifferencing(volume_flux))
@@ -139,8 +132,8 @@ mesh = TreeMesh(coordinates_min,
                                               # WARNING: 2^10 per direction in 2D is ~1 million
                                               # elements which are vastly more expensive than 1D's
                                               # K=2^10 (just 1024 elements)
-                                              # initial_refinement_level must match the BASE_LEVEL in 
-                                              # run_convergence_incremental_2d.jl, or the recorded results 
+                                              # initial_refinement_level must match the BASE_LEVEL in
+                                              # run_convergence_incremental_2d.jl, or the recorded results
                                               # will be mis-labeled.
                 periodicity = true)
 

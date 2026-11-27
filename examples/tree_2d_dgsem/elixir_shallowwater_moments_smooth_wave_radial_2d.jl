@@ -4,12 +4,12 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 # 2D radial version of the smooth-wave-with-friction test. See
 # setup_smooth_wave_radial_2d.jl for more details.
 #
-# Same restart/callback structure as elixir_shallowwater_moments_smooth_wave_2d.jl 
+# Same restart/callback structure as elixir_shallowwater_moments_smooth_wave_2d.jl
 
-trixi_include(joinpath(@__DIR__, "setup_smooth_wave_radial_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_smooth_wave_radial_2d.jl"))
 
 ###############################################################################
-# ODE solver 
+# ODE solver
 # same tspan as the x-only test, for a fair cost comparison
 tspan = (0.0, 2.0)
 ode = semidiscretize(semi, tspan)

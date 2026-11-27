@@ -1,21 +1,13 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Circular dam break: a standard 2D shallow water benchmark
-# This test has no bathymetry at all and starts from a O(1) discontinuity in h itself 
-# deeper water in a disk at the origin, shallower water everywhere else, both initially at rest. 
+# This test has no bathymetry at all and starts from a O(1) discontinuity in h itself
+# deeper water in a disk at the origin, shallower water everywhere else, both initially at rest.
 # This produces a real, strong 2D structure (an outward-moving shock plus an inward-moving rarefaction
-# wave), and is the first test in this project to seriously exercise the shock-capturing indicator 
+# wave), and is the first test in this project to seriously exercise the shock-capturing indicator
 # against an actual shock, rather than a small, smooth perturbation.
-
 
 equations = ShallowWaterMomentEquations2D(gravity = 9.812, H0 = 0.0, n_moments = 2)
 
@@ -44,12 +36,12 @@ initial_condition = initial_condition_dam_break_2d
 ###############################################################################
 # Get the DG approximation space
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
-# Same 2D-aware indicator as setup_stone_throw_radial_2d.jl 
+# Same 2D-aware indicator as setup_stone_throw_radial_2d.jl
 # This test is precisely the case that indicator needed to exist for: a real shock, not a
 # small perturbation.
 indicator_var(u, equations) = (u[2]^2 + u[3]^2)^1.5

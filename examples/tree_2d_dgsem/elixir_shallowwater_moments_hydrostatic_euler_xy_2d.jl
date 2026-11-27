@@ -4,7 +4,7 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 # (x,y)-varying hydrostatic Euler comparison: see setup_hydrostatic_euler_xy_2d.jl
 # for the full reasoning (Section 4 of Boulanger, Bristeau & Sainte-Marie 2013).
 
-trixi_include(joinpath(@__DIR__, "setup_hydrostatic_euler_xy_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_hydrostatic_euler_xy_2d.jl"))
 
 ###############################################################################
 # ODE solver

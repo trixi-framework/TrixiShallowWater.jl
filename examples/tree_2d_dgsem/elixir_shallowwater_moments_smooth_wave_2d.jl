@@ -6,15 +6,14 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 # reproducibility repository (Careaga, Ersing, Winters zenodo.org/records/20441641),
 # Example 1 ("Smooth wave with friction effect") of the 1D paper.
 
-
 # Uses the full nonlinear model (ShallowWaterMomentEquations2D)
 # Setup (mesh, equations, solver, semi) lives in setup_smooth_wave_2d.jl, shared with the
-# restart-based plotting script. Using trixi_include (not plain include) here, together with 
+# restart-based plotting script. Using trixi_include (not plain include) here, together with
 # replace_assignments_recursive=true on the OUTER trixi_include call, lets overrides like
-# `basis=...` or `output_directory=...` reach into this nested file's assignments, a plain 
+# `basis=...` or `output_directory=...` reach into this nested file's assignments, a plain
 # `include` would be invisible to trixi_include's override mechanism entirely.
 
-trixi_include(joinpath(@__DIR__, "setup_smooth_wave_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_smooth_wave_2d.jl"))
 
 ###############################################################################
 # ODE solver

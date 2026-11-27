@@ -5,10 +5,10 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 #
 # Same restart/callback structure as elixir_shallowwater_moments_stone_throw_2d.jl
 
-trixi_include(joinpath(@__DIR__, "setup_dam_break_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_dam_break_2d.jl"))
 
 ###############################################################################
-# ODE solver 
+# ODE solver
 tspan = (0.0, 1.5)
 ode = semidiscretize(semi, tspan)
 

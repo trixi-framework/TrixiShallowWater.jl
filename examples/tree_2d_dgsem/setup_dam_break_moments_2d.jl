@@ -1,18 +1,10 @@
 using Trixi
 using TrixiShallowWater
-using Static: True, False
-using StaticArrays: SVector, MVector, @SMatrix, SMatrix, MArray, SArray
-using MuladdMacro: @muladd
-using LinearAlgebra: diagm
-
-include("../src/equations/equations_temp.jl")
-include("../src/equations/moment_matrices_temp.jl")
 
 ###############################################################################
 # Second variant of the circular dam break: identical to setup_dam_break_2d.jl in every way
 # except the initial moments, which are a spatially uniform nonzero value here instead of
 # zero.
-
 
 equations = ShallowWaterMomentEquations2D(gravity = 9.812, H0 = 0.0, n_moments = 2)
 
@@ -45,10 +37,10 @@ initial_condition = initial_condition_dam_break_moments_2d
 ###############################################################################
 # Get the DG approximation space: identical to setup_dam_break_2d.jl
 
-volume_flux = (flux_ec, flux_nonconservative_ec)
-surface_flux = (FluxPlusDissipation(flux_ec,
+volume_flux = (flux_careaga_etal, flux_nonconservative_careaga_etal)
+surface_flux = (FluxPlusDissipation(flux_careaga_etal,
                                     DissipationLaxFriedrichsEntropyVariables(Trixi.max_abs_speed)),
-                flux_nonconservative_ec)
+                flux_nonconservative_careaga_etal)
 
 indicator_var(u, equations) = (u[2]^2 + u[3]^2)^1.5
 basis = LobattoLegendreBasis(3)

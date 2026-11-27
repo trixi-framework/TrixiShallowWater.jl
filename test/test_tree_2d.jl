@@ -1009,197 +1009,372 @@ end # MLSWE
     end
 end # SWE-Exner
 
-#TODO: Add the test cases for the 2D SWME
-
-@testset "Shallow Water Moment Equations" begin
-    @trixi_testset "elixir_shallowwater_moments_convergence.jl" begin
+@testset "Shallow Water Moment Equations 2D" begin
+    @trixi_testset "elixir_shallowwater_moments_convergence_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_convergence.jl"),
+                                     "elixir_shallowwater_moments_convergence_2d.jl"),
                             l2=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
-                            ])
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            tspan = (0.0, 0.005),
+                            initial_refinement_level = 3,
+                            output_directory = "out")
         # Allocation testing is disabled as the symbolic source term computation is known to cause
         # allocations.
     end
 
-    @trixi_testset "elixir_shallowwater_linearized_moments_convergence.jl" begin
+    @trixi_testset "elixir_shallowwater_linearized_moments_convergence_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_linearized_moments_convergence.jl"),
+                                     "elixir_shallowwater_linearized_moments_convergence_2d.jl"),
                             l2=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
-                            ])
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            tspan = (0.0, 0.005),
+                            initial_refinement_level = 3,
+                            output_directory = "out")
         # Allocation testing is disabled as the symbolic source term computation is known to cause
         # allocations.
     end
 
-    @trixi_testset "elixir_shallowwater_moments_smooth_wave.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_smooth_wave_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_smooth_wave.jl"),
+                                     "elixir_shallowwater_moments_smooth_wave_2d.jl"),
                             l2=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                               
-                            ])
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_smooth_wave.jl with slip friction" begin
+    @trixi_testset "elixir_shallowwater_moments_smooth_wave_2d.jl with Manning friction" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_smooth_wave.jl"),
+                                     "elixir_shallowwater_moments_smooth_wave_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            source_terms=source_term_newtonian_slip_friction)
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            source_terms = source_term_manning_friction,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_smooth_wave_radial.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_smooth_wave_radial_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_smooth_wave_radial.jl"),
+                                     "elixir_shallowwater_moments_smooth_wave_radial_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_well_balanced.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_dam_break_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_well_balanced.jl"),
+                                     "elixir_shallowwater_moments_dam_break_2d.jl"),
                             l2=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                               
-                            ])
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_linearized_moments_well_balanced.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_dam_break_moments_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_well_balanced.jl"),
+                                     "elixir_shallowwater_moments_dam_break_moments_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_dam_break.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_stone_throw_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_dam_break.jl"),
+                                     "elixir_shallowwater_moments_stone_throw_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 5.0),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_stone_throw.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_stone_throw_radial_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_stone_throw.jl"),
+                                     "elixir_shallowwater_moments_stone_throw_radial_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 5.0),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_stone_throw_radial.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_hydrostatic_euler_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_stone_throw_radial.jl"),
+                                     "elixir_shallowwater_moments_hydrostatic_euler_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
 
-    @trixi_testset "elixir_shallowwater_moments_hydrostatic_euler.jl" begin
+    @trixi_testset "elixir_shallowwater_moments_hydrostatic_euler_xy_2d.jl" begin
         @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_hydrostatic_euler.jl"),
+                                     "elixir_shallowwater_moments_hydrostatic_euler_xy_2d.jl"),
                             l2=[
-                               
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
                             linf=[
-                                
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0,
+                                0.0
                             ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
+                            tspan = (0.0, 0.1),
+                            initial_refinement_level = 3,
+                            output_directory = "out",
+                            replace_assignments_recursive = true)
         # Ensure that we do not have excessive memory allocations
         # (e.g., from type instabilities)
         @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
     end
-
-    @trixi_testset "elixir_shallowwater_moments_hydrostatic_euler_xy.jl" begin
-        @test_trixi_include(joinpath(EXAMPLES_DIR,
-                                     "elixir_shallowwater_moments_hydrostatic_euler_xy.jl"),
-                            l2=[
-                               
-                            ],
-                            linf=[
-                                
-                            ],
-                            equations=ShallowWaterLinearizedMomentEquations1D(gravity = 9.812,
-                                                                              H0 = 1.75,
-                                                                              n_moments = 2))
-        # Ensure that we do not have excessive memory allocations
-        # (e.g., from type instabilities)
-        @test_allocations(Trixi.rhs_hyperbolic!, semi, sol, 1000)
-    end
-end # SWME
+end # SWME 2D
 
 end # TreeMesh2D
 

@@ -6,10 +6,10 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 # Proposition 3.1, by checking whether SWME's own surface velocity/height stay close to the
 # (constant, since the true solution is stationary) exact values over time.
 
-trixi_include(joinpath(@__DIR__, "setup_hydrostatic_euler_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_hydrostatic_euler_2d.jl"))
 
 ###############################################################################
-# ODE solver 
+# ODE solver
 # long enough to see whether any drift develops, given this checks long-time
 # preservation of a steady state, not a fast transient
 tspan = (0.0, 5.0)

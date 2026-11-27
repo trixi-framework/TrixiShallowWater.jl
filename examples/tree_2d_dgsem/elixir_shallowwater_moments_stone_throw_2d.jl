@@ -7,12 +7,12 @@ using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
 # which is Example 4 ("Lake-at-rest test") of the 1D paper.
 #
 # Setup (mesh, equations, solver, semi) lives in setup_stone_throw_2d.jl, shared with the
-# restart-based plotting scripts. Using trixi_include (not plain include) here, together with 
+# restart-based plotting scripts. Using trixi_include (not plain include) here, together with
 # replace_assignments_recursive=true on the OUTER trixi_include call, lets overrides like
-# `surface_flux=...` or `equations=...` reach into this nested file's assignments, a plain 
+# `surface_flux=...` or `equations=...` reach into this nested file's assignments, a plain
 # `include` would be invisible to trixi_include's override mechanism entirely.
 
-trixi_include(joinpath(@__DIR__, "setup_stone_throw_2d.jl"))
+trixi_include(@__MODULE__, joinpath(@__DIR__, "setup_stone_throw_2d.jl"))
 
 ###############################################################################
 # ODE solver
@@ -42,7 +42,7 @@ save_solution = SaveSolutionCallback(dt = 100.0, save_initial_solution = true,
                                      output_directory = output_directory)
 stepsize_callback = StepsizeCallback(cfl = 0.9)
 
-# Saves a restart_%09d.h5 file at the final timestep. restart files can be reloaded via 
+# Saves a restart_%09d.h5 file at the final timestep. restart files can be reloaded via
 # `load_restart_file(semi, restart_file)` to get back the raw solution vector without re-running the simulation.
 restart_callback = SaveRestartCallback(interval = 1_000_000, save_final_restart = true,
                                        output_directory = output_directory)

@@ -48,7 +48,7 @@ For details to the 1D case see the paper:
 An extension to the 2D case with more details is given by the master thesis:
 - Rima Said (RWTH Aachen University) (2026)
   Two-Dimensional Shallow Water Moment Equations: Entropy Analysis and Entropy Stable DG Methods
-  [DOI: ]() 
+  [DOI: ]()
 """
 
 # Same conservative/primitive variable layout as ShallowWaterMomentEquations2D, only difference from the
@@ -228,12 +228,12 @@ end
 end
 
 """
-    flux_ec(u_ll, u_rr, orientation::Integer, equations::ShallowWaterLinearizedMomentEquations2D)
+    flux_careaga_etal(u_ll, u_rr, orientation::Integer, equations::ShallowWaterLinearizedMomentEquations2D)
 
-Same as `flux_ec` for `ShallowWaterMomentEquations2D`, minus the `equations.A[i, j, k]`
+Same as `flux_careaga_etal` for `ShallowWaterMomentEquations2D`, minus the `equations.A[i, j, k]`
 contraction loop,  the linearized model has no moment-moment tensor coupling.
 """
-@inline function flux_ec(u_ll,
+@inline function flux_careaga_etal(u_ll,
                          u_rr,
                          orientation::Integer,
                          equations::ShallowWaterLinearizedMomentEquations2D)
@@ -289,13 +289,13 @@ contraction loop,  the linearized model has no moment-moment tensor coupling.
 end
 
 """
-    flux_nonconservative_ec(u_ll, u_rr, orientation::Integer,
+    flux_nonconservative_careaga_etal(u_ll, u_rr, orientation::Integer,
                              equations::ShallowWaterLinearizedMomentEquations2D)
 
-Same as `flux_nonconservative_ec` for `ShallowWaterMomentEquations2D`, minus the
+Same as `flux_nonconservative_careaga_etal` for `ShallowWaterMomentEquations2D`, minus the
 `equations.B[i, j, k]` contraction loop.
 """
-@inline function flux_nonconservative_ec(u_ll,
+@inline function flux_nonconservative_careaga_etal(u_ll,
                                          u_rr,
                                          orientation::Integer,
                                          equations::ShallowWaterLinearizedMomentEquations2D)
@@ -332,7 +332,7 @@ Same as `flux_nonconservative_ec` for `ShallowWaterMomentEquations2D`, minus the
 end
 
 # Duplicated (not Union-shared) to mirror shallow_water_linearized_moments_1d.jl, which
-# redefines this functor per-type even though the body is identical to the nonlinear one 
+# redefines this functor per-type even though the body is identical to the nonlinear one
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll,
                                                               u_rr,
                                                               orientation_or_normal_direction,
@@ -472,8 +472,8 @@ end
                                                          for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
-# RS: no separate moments tuple wrapper here, as the one defined in 
-# shallow_water_moments_2d.jl via Union already covers this type, since its body 
+# RS: no separate moments tuple wrapper here, as the one defined in
+# shallow_water_moments_2d.jl via Union already covers this type, since its body
 # just forwards to moments1/moments2, which already dispatch correctly.
 
 @inline function velocity1(u, equations::ShallowWaterLinearizedMomentEquations2D)

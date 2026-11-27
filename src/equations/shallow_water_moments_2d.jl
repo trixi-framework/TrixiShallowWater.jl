@@ -53,13 +53,13 @@ An extension to the 2D case with more details is given by the master thesis:
   [DOI: ]()
 """
 
-#Use the notation (h, v1, v2, a1, ..., an_moments, c1, ...., cn_moments, b) for the primitive 
+#Use the notation (h, v1, v2, a1, ..., an_moments, c1, ...., cn_moments, b) for the primitive
 #variables and analog for the conservative ones
 
 struct ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT <: Real,
                                      Array3 <: AbstractArray{RealT, 3},
                                      Array2 <: AbstractArray{RealT, 2}} <:
-       AbstractMomentEquations{2, NVARS, NMOMENTS} 
+       AbstractMomentEquations{2, NVARS, NMOMENTS}
     gravity::RealT   # gravitational acceleration
     H0::RealT        # constant "lake-at-rest" total water height
     n_moments::Integer  # number of moments (per direction)
@@ -92,7 +92,7 @@ struct ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT <: Real,
                                                                                                                       3},
                                                                                                         Array2 <:
                                                                                                         AbstractArray{RealT,
-                                                                                                                      2}                                                                                                        
+                                                                                                                      2}
                                                                                                         }
         new(gravity, H0, n_moments, A, B, C, nu, lambda, rho, nman)
     end
@@ -100,24 +100,24 @@ end
 
 # Allow for flexibility to set the gravitational acceleration and number of moments within an elixir
 # depending on the application. Here `gravity=1.0` or `gravity=9.81` are common values for the
-# gravitational acceleration. The reference total water height H0 defaults to 0.0 but is used for 
+# gravitational acceleration. The reference total water height H0 defaults to 0.0 but is used for
 # the "lake-at-rest" well-balancedness test cases.
-function ShallowWaterMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,  
+function ShallowWaterMomentEquations2D(; gravity, H0 = zero(gravity), n_moments,
                                        nu = 0.1, lambda = 0.1, rho = 1000.0,
                                        nman = 0.0165)
     RealT = promote_type(typeof(gravity), typeof(H0))
 
     # Extract number of moments and variables
-    NMOMENTS = n_moments    #n_moments/NMOMENTS is the number of basis functions (moments per dimension) 
-    NVARS =  2 * NMOMENTS + 4    # (h, hv1, hv2, a1, ..., an_moments, c1, ..., cn_moments, b) #RP: changed number of varibales 
+    NMOMENTS = n_moments    #n_moments/NMOMENTS is the number of basis functions (moments per dimension)
+    NVARS =  2 * NMOMENTS + 4    # (h, hv1, hv2, a1, ..., an_moments, c1, ..., cn_moments, b) #RP: changed number of varibales
 
     # Compute moment matrices
-    A = compute_A_tensor(n_moments)
     B = compute_B_tensor(n_moments)
+    A = compute_A_tensor(B)
     C = compute_C_matrix(n_moments)
     Array3 = promote_type(typeof(A), typeof(B))
     Array2 = typeof(C)
-    return ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT, Array3, Array2}(gravity,   
+    return ShallowWaterMomentEquations2D{NVARS, NMOMENTS, RealT, Array3, Array2}(gravity,
                                                                  H0,
                                                                  n_moments,
                                                                  A,
@@ -138,80 +138,80 @@ end
     RealT
 end
 
-Trixi.have_nonconservative_terms(::ShallowWaterMomentEquations2D) = True() 
+Trixi.have_nonconservative_terms(::ShallowWaterMomentEquations2D) = True()
 
-function Trixi.varnames(::typeof(cons2cons), equations::ShallowWaterMomentEquations2D)  
-    conservative_moments_a = ntuple(n -> "ha" * string(n), Val(nmoments(equations))) 
+function Trixi.varnames(::typeof(cons2cons), equations::ShallowWaterMomentEquations2D)
+    conservative_moments_a = ntuple(n -> "ha" * string(n), Val(nmoments(equations)))
     conservative_moments_c = ntuple(n -> "hc" * string(n), Val(nmoments(equations)))
 
-    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c..., "b") 
+    return ("h", "hv1", "hv2", conservative_moments_a..., conservative_moments_c..., "b")
 end
 
 # We use the total layer heights, H = ∑h + b as primitive variables for easier visualization and setting initial
 # conditions
-function Trixi.varnames(::typeof(cons2prim), equations::ShallowWaterMomentEquations2D) 
-    primitive_moments_a = ntuple(n -> "a" * string(n), Val(nmoments(equations)))  
+function Trixi.varnames(::typeof(cons2prim), equations::ShallowWaterMomentEquations2D)
+    primitive_moments_a = ntuple(n -> "a" * string(n), Val(nmoments(equations)))
     primitive_moments_c = ntuple(n -> "c" * string(n), Val(nmoments(equations)))
-    return ("H", "v1", "v2", primitive_moments_a..., primitive_moments_c..., "b")    
+    return ("H", "v1", "v2", primitive_moments_a..., primitive_moments_c..., "b")
 end
 
-# Source term for friction
+# Newtonian slip friction source term, the 2D version of the 1D model
 # """
-#     source_term_bottom_friction(u, x, t, equations::ShallowWaterMomentEquations2D)
+#     source_term_newtonian_slip_friction(u, x, t, equations::ShallowWaterMomentEquations2D)
 
 # For details see the paper:
 # - Julian Koellermeier, Ernesto Pimentel-García (2022)
 #   Steady states and well-balanced schemes for shallow water moment equations with topography
 #   [DOI: 10.1016/j.amc.2022.127166](https://doi.org/10.1016/j.amc.2022.127166)
 # """
-@inline function TrixiShallowWater.source_term_bottom_friction(u, x, t,
-                                                               equations::Union{ShallowWaterMomentEquations2D,
-                                                                                ShallowWaterLinearizedMomentEquations2D}) 
+@inline function source_term_newtonian_slip_friction(u, x, t,
+                                                     equations::Union{ShallowWaterMomentEquations2D,
+                                                                      ShallowWaterLinearizedMomentEquations2D})
     # Get waterheight, velocity and moments
     h = waterheight(u, equations)
     v1, v2 = velocities(u, equations)
-    ha, hc = moments(u, equations) 
+    ha, hc = moments(u, equations)
     a = ha / h
     c = hc / h
 
     sum_a = sum(a)
-    sum_c = sum(c) 
+    sum_c = sum(c)
 
     friction_v1 = -equations.nu / equations.lambda * (v1 + sum_a)
-    friction_v2 = -equations.nu / equations.lambda * (v2 + sum_c)  
+    friction_v2 = -equations.nu / equations.lambda * (v2 + sum_c)
 
     friction_mom1 = MVector{nmoments(equations), real(equations)}(undef)
-    friction_mom2 = MVector{nmoments(equations), real(equations)}(undef)   
+    friction_mom2 = MVector{nmoments(equations), real(equations)}(undef)
 
     for i in eachmoment(equations)
         friction_mom1[i] = -(2 * i + 1) * equations.nu / equations.lambda * (v1 + sum_a)
-        friction_mom2[i] = -(2 * i + 1) * equations.nu / equations.lambda * (v2 + sum_c)   
+        friction_mom2[i] = -(2 * i + 1) * equations.nu / equations.lambda * (v2 + sum_c)
         for j in eachmoment(equations)
             friction_mom1[i] += -equations.nu / h * equations.C[i, j] * a[j]
-            friction_mom2[i] += -equations.nu / h * equations.C[i, j] * c[j]   
+            friction_mom2[i] += -equations.nu / h * equations.C[i, j] * c[j]
         end
     end
 
-    return SVector(0, friction_v1, friction_v2, friction_mom1..., friction_mom2..., 0)  
+    return SVector(0, friction_v1, friction_v2, friction_mom1..., friction_mom2..., 0)
 end
 
 # Introduce Manning friction source term
 @inline function source_term_manning_friction(u, x, t,
                                               equations::Union{ShallowWaterMomentEquations2D,
-                                                               ShallowWaterLinearizedMomentEquations2D})    
+                                                               ShallowWaterLinearizedMomentEquations2D})
     # Get waterheight, velocity and moments
     h = waterheight(u, equations)
     v1, v2 = velocities(u, equations)
-    ha, hc = moments(u, equations) 
+    ha, hc = moments(u, equations)
     a = ha / h
-    c = hc / h 
+    c = hc / h
 
     sum_a = sum(a)
-    sum_c = sum(c) 
+    sum_c = sum(c)
 
     friction_v1 = -equations.rho * equations.gravity * ((equations.nman^2) / h^(1 / 3)) *
                  (v1 + sum_a) * abs(v1 + sum_a)
-    friction_v2 = -equations.rho * equations.gravity * ((equations.nman^2) / h^(1 / 3)) *   
+    friction_v2 = -equations.rho * equations.gravity * ((equations.nman^2) / h^(1 / 3)) *
                  (v2 + sum_c) * abs(v2 + sum_c)
 
     friction_mom1 = MVector{nmoments(equations), real(equations)}(undef)
@@ -230,7 +230,7 @@ end
         end
     end
 
-    return SVector(0, friction_v1, friction_v2, friction_mom1..., friction_mom2..., 0)  
+    return SVector(0, friction_v1, friction_v2, friction_mom1..., friction_mom2..., 0)
 end
 
 """
@@ -248,7 +248,7 @@ For details see Section 9.2.5 of the book:
   ISBN 0471987662
 """
 @inline function Trixi.boundary_condition_slip_wall(u_inner,
-                                                    orientation::Integer, 
+                                                    orientation::Integer,
                                                     direction,
                                                     x,
                                                     t,
@@ -259,8 +259,8 @@ For details see Section 9.2.5 of the book:
     # Create the "external" boundary solution state
     h = u_inner[1]
     hv1 = u_inner[2]
-    hv2 = u_inner[3] 
-    ha, hc = moments(u_inner, equations) 
+    hv2 = u_inner[3]
+    ha, hc = moments(u_inner, equations)
     b = u_inner[end]
 
     if orientation == 1
@@ -293,12 +293,12 @@ end
 # Calculate 2D advective portion of the flux for a single point
 @inline function Trixi.flux(u,
                             orientation::Integer,
-                            equations::ShallowWaterMomentEquations2D)   
-    # Extract conservative variables    
+                            equations::ShallowWaterMomentEquations2D)
+    # Extract conservative variables
     h = waterheight(u, equations)
     hv1 = u[2]
-    hv2 = u[3]  
-    ha, hc = moments(u, equations) 
+    hv2 = u[3]
+    ha, hc = moments(u, equations)
 
     # Compute primitive variables
     v1 = velocity1(u, equations)
@@ -306,7 +306,7 @@ end
     a = ha / h
     c = hc / h
 
-    if orientation == 1 
+    if orientation == 1
         f1 = hv1
         f2 = hv1 * v1
         f3 = hv1 * v2
@@ -314,10 +314,10 @@ end
             f2 += ha[i] * a[i] / (2 * i + 1)
             f3 += ha[i] * c[i] / (2 * i + 1)
         end
-        
-        f_moments1 = MVector{nmoments(equations), real(equations)}(ha * v1 + hv1 * a)   
+
+        f_moments1 = MVector{nmoments(equations), real(equations)}(ha * v1 + hv1 * a)
         f_moments2 = MVector{nmoments(equations), real(equations)}(hc * v1 + ha * v2)
-   
+
         for i in eachmoment(equations),
             j in eachmoment(equations),
             k in eachmoment(equations)
@@ -327,7 +327,7 @@ end
             f_moments2[i] += equations.A[i, j, k] * ha[j] * c[k]
 
         end
-    else  
+    else
         f1 = hv2
         f2 = hv1 * v2
         f3 = hv2 * v2
@@ -337,14 +337,14 @@ end
         end
 
         f_moments1 = MVector{nmoments(equations), real(equations)}(hc * v1 + ha * v2)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(hc * v2 + hv2 * c)  
+        f_moments2 = MVector{nmoments(equations), real(equations)}(hc * v2 + hv2 * c)
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
             k in eachmoment(equations)
-            
+
         # FIX: was `c[j] * a[k]` / `c[j] * c[k]`: missing an h factor (same issue as the
-        # x-direction block above) AND the wrong variables: matching flux_ec's
+        # x-direction block above) AND the wrong variables: matching flux_careaga_etal's
         # verified y-direction pattern (ha_avg[j]*c_avg[k], hc_avg[j]*c_avg[k]), f_moments1
         # here needs ha (not c) as its conservative factor
             f_moments1[i] += equations.A[i, j, k] * ha[j] * c[k]
@@ -353,21 +353,21 @@ end
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)   
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)
 end
 
 """
-    flux_ec(u_ll, u_rr, orientation::Integer,
-                                     equations::ShallowWaterMomentEquations1D)
+    flux_careaga_etal(u_ll, u_rr, orientation::Integer,
+                      equations::ShallowWaterMomentEquations2D)
 
 Total energy conservative split form, without the hydrostatic pressure.
-When the bottom topography is nonzero this scheme will be well-balanced when used with the 
-nonconservative [`flux_nonconservative_ec`](@ref).
+When the bottom topography is nonzero this scheme will be well-balanced when used with the
+nonconservative [`flux_nonconservative_careaga_etal`](@ref).
 
 To obtain an entropy stable formulation the `surface_flux` can be set as
-`FluxPlusDissipation(flux_ec, DissipationLocalLaxFriedrichs()), flux_nonconservative_ec`.
+`FluxPlusDissipation(flux_careaga_etal, DissipationLocalLaxFriedrichs()), flux_nonconservative_careaga_etal`.
 """
-@inline function flux_ec(u_ll,
+@inline function flux_careaga_etal(u_ll,
                          u_rr,
                          orientation::Integer,
                          equations::ShallowWaterMomentEquations2D)  #
@@ -377,9 +377,9 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
     hv1_ll = u_ll[2]
     hv1_rr = u_rr[2]
     hv2_ll = u_ll[3]
-    hv2_rr = u_rr[3] # RS- FIX: was `hv3_rr = u_rr[4]` 
+    hv2_rr = u_rr[3] # RS- FIX: was `hv3_rr = u_rr[4]`
     ha_ll, hc_ll = moments(u_ll, equations)
-    ha_rr, hc_rr = moments(u_rr, equations)   
+    ha_rr, hc_rr = moments(u_rr, equations)
 
     # Get the velocities and primitive moments on either side
     v1_ll = velocity1(u_ll, equations)
@@ -389,7 +389,7 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
     a_ll = ha_ll / h_ll
     a_rr = ha_rr / h_rr
     c_ll = hc_ll / h_ll
-    c_rr = hc_rr / h_rr 
+    c_rr = hc_rr / h_rr
 
     v1_avg = 0.5 * (v1_ll + v1_rr)
     hv1_avg = 0.5 * (hv1_ll + hv1_rr)
@@ -398,13 +398,13 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
     a_avg = 0.5 * (a_ll + a_rr)
     c_avg = 0.5 * (c_ll + c_rr)
     ha_avg = 0.5 * (ha_ll + ha_rr)
-    hc_avg = 0.5 * (hc_ll + hc_rr) 
+    hc_avg = 0.5 * (hc_ll + hc_rr)
 
     # Compute the flux components
-    if orientation == 1 
+    if orientation == 1
         f1 = hv1_avg
         f2 = hv1_avg * v1_avg
-        f3 = hv1_avg * v2_avg 
+        f3 = hv1_avg * v2_avg
         for i in eachmoment(equations)
             f2 += ha_avg[i] * a_avg[i] / (2 * i + 1)
             f3 += ha_avg[i] * c_avg[i] / (2 * i + 1)
@@ -414,7 +414,7 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         f_moments1 = MVector{nmoments(equations), real(equations)}(hv1_avg * a_avg +
                                                                 ha_avg * v1_avg)
         f_moments2 = MVector{nmoments(equations), real(equations)}(hv1_avg * c_avg +
-                                                                ha_avg * v2_avg)   
+                                                                ha_avg * v2_avg)
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -423,7 +423,7 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
             f_moments1[i] += equations.A[i, j, k] * ha_avg[j] * a_avg[k]
             f_moments2[i] += equations.A[i, j, k] * ha_avg[j] * c_avg[k]
         end
-    else    
+    else
         f1 = hv2_avg
         f2 = hv1_avg * v2_avg
         f3 = hv2_avg * v2_avg
@@ -436,7 +436,7 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         f_moments1 = MVector{nmoments(equations), real(equations)}(v1_avg * hc_avg +
                                                                 a_avg * hv2_avg)
         f_moments2 = MVector{nmoments(equations), real(equations)}(hv2_avg * c_avg +
-                                                                hc_avg * v2_avg)   
+                                                                hc_avg * v2_avg)
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -447,20 +447,20 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)  
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(f1, f2, f3, f_moments1..., f_moments2..., 0)
 end
 
 """
-    flux_nonconservative_ec(u_ll, u_rr, orientation::Integer,
-                                     equations::ShallowWaterTwoLayerEquations1D)
+    flux_nonconservative_careaga_etal(u_ll, u_rr, orientation::Integer,
+                                      equations::ShallowWaterMomentEquations2D)
 
 Non-symmetric path-conservative two-point flux discretizing the nonconservative (source) term
 that contains the gradients of the bottom topography and waterheights from the coupling between layers
-and the nonconservative pressure formulation [`ShallowWaterMomentEquations1D`](@ref).
+and the nonconservative pressure formulation [`ShallowWaterMomentEquations2D`](@ref).
 
-When the bottom topography is nonzero this scheme will be well-balanced when used with [`flux_ec`](@ref).
+When the bottom topography is nonzero this scheme will be well-balanced when used with [`flux_careaga_etal`](@ref).
 """
-@inline function flux_nonconservative_ec(u_ll,
+@inline function flux_nonconservative_careaga_etal(u_ll,
                                          u_rr,
                                          orientation::Integer,
                                          equations::ShallowWaterMomentEquations2D)  #RP: change type of equations
@@ -470,13 +470,13 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
     ha_ll, hc_ll = moments(u_ll, equations)
     ha_rr, hc_rr = moments(u_rr, equations)
     a_ll = ha_ll / h_ll
-    c_ll = hc_ll / h_ll 
+    c_ll = hc_ll / h_ll
     b_ll = u_ll[end]
     b_rr = u_rr[end]
 
     # Get the velocities and primitive moments on either side
     v1_ll = velocity1(u_ll, equations)
-    v2_ll = velocity2(u_ll, equations) 
+    v2_ll = velocity2(u_ll, equations)
 
     # Compute the jumps
     h_jump = h_rr - h_ll
@@ -492,7 +492,7 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
         f2 = g * h_ll * (h_jump + b_jump)
         f3 = zero(g)   # or: 0.0
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * ha_jump)    
+        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * ha_jump)
         f_moments2 = MVector{nmoments(equations), real(equations)}(-v2_ll * ha_jump)
 
         for i in eachmoment(equations),
@@ -503,12 +503,12 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
             f_moments2[i] += equations.B[i, j, k] * c_ll[k] * ha_jump[j]
         end
     else
-         
+
         # Compute nonconservative flux components
         f2 = zero(g)   # or: 0.0
         f3 = g * h_ll * (h_jump + b_jump)
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * hc_jump)    
+        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * hc_jump)
         f_moments2 = MVector{nmoments(equations), real(equations)}(-v2_ll * hc_jump)
 
         for i in eachmoment(equations),
@@ -520,7 +520,7 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
         end
     end
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3, f_moments1..., f_moments2...,0)   
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(0, f2, f3, f_moments1..., f_moments2...,0)
 end
 
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
@@ -535,12 +535,12 @@ end
     λ = dissipation.max_abs_speed(u_ll,
                                   u_rr,
                                   orientation_or_normal_direction,
-                                  equations) 
+                                  equations)
     diss = -0.5 * λ * (u_rr - u_ll)
     return SVector(@views diss[1:(end - 1)]..., zero(eltype(u_ll)))
 end
 
-# Specialized [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref) for the SWME that avoids spurious 
+# Specialized [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref) for the SWME that avoids spurious
 # dissipation in the bottom topography
 @inline function (dissipation::DissipationLaxFriedrichsEntropyVariables)(u_ll,
                                                                          u_rr,
@@ -556,7 +556,7 @@ end
     w_ll = Trixi.cons2entropy(u_ll, equations)
     w_rr = Trixi.cons2entropy(u_rr, equations)
 
-    Nred = 2 * nmoments(equations) + 3  
+    Nred = 2 * nmoments(equations) + 3
     # Exclude the bottom topography from the jump
     w_jump = SVector{Nred}(@views (w_rr - w_ll)[1:(end - 1)])
 
@@ -570,12 +570,12 @@ end
     g = equations.gravity
 
     # Construct the H matrix from H = 1/g * (y y' + diag(z))
-    y = SVector{Nred, real(equations)}(1, v1_avg, v2_avg, a_avg..., c_avg...)  
-    
+    y = SVector{Nred, real(equations)}(1, v1_avg, v2_avg, a_avg..., c_avg...)
+
     z = zero(MVector{Nred, real(equations)})
-    z[2] = g * h_avg 
+    z[2] = g * h_avg
     z[3] = g * h_avg
-    n = nmoments(equations)  
+    n = nmoments(equations)
     for i in 1:n
         z[3 + i] = (2i + 1) * g * h_avg
         z[3 + n + i] = (2i + 1) * g * h_avg
@@ -600,7 +600,7 @@ end
 @inline function Trixi.max_abs_speeds(u, equations::ShallowWaterMomentEquations2D)
     h = waterheight(u, equations)
     ha, hc = moments(u, equations)
-    v1, v2 = velocities(u, equations) 
+    v1, v2 = velocities(u, equations)
 
     # calculate the wave celerity
     c1 = c2 = max(0.0, equations.gravity * h)
@@ -644,7 +644,7 @@ end
     c_ll = max(0.0, equations.gravity * h_ll)
     c_rr = max(0.0, equations.gravity * h_rr)
     for i in eachmoment(equations)
-        c_ll += (3 * (ha_ll[i] / h_ll)^2) / (2 * i + 1) 
+        c_ll += (3 * (ha_ll[i] / h_ll)^2) / (2 * i + 1)
         c_rr += (3 * (ha_rr[i] / h_rr)^2) / (2 * i + 1)
     end
     c_ll = sqrt(c_ll)
@@ -654,10 +654,10 @@ end
 end
 
 # Convert conservative variables to primitive
-@inline function Trixi.cons2prim(u, equations::ShallowWaterMomentEquations2D)   
+@inline function Trixi.cons2prim(u, equations::ShallowWaterMomentEquations2D)
     # Extract conservative variables
     h = waterheight(u, equations)
-    ha, hc = moments(u, equations)   
+    ha, hc = moments(u, equations)
     b = u[end]
 
     # Compute the total water height, velocity and primitive moments
@@ -665,18 +665,18 @@ end
     a = ha / h
     c = hc / h
     v1 = velocity1(u, equations)
-    v2 = velocity2(u, equations)    
+    v2 = velocity2(u, equations)
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c..., b)  
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(H, v1, v2, a..., c..., b)
 end
 
 # Convert primitive to conservative variables
-@inline function Trixi.prim2cons(prim, equations::ShallowWaterMomentEquations2D)   
-    # To extract the total layer height and velocity we reuse the water height and momentum functions 
+@inline function Trixi.prim2cons(prim, equations::ShallowWaterMomentEquations2D)
+    # To extract the total layer height and velocity we reuse the water height and momentum functions
     # from the conservative variables.
     H = waterheight(prim, equations)
     v1 = prim[2]
-    v2 = prim[3]    
+    v2 = prim[3]
     a, c = moments(prim, equations)     # For primitive variables this extracts the primitive moments
 
     b = prim[end]
@@ -688,15 +688,15 @@ end
     hv1 = h * v1
     hv2 = h * v2
 
-    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha..., hc..., b)  
+    return SVector{2 * nmoments(equations) + 4, real(equations)}(h, hv1, hv2, ha..., hc..., b)
 end
 
 # Convert conservative variables to entropy variables
-@inline function Trixi.cons2entropy(u, equations::ShallowWaterMomentEquations2D)   
+@inline function Trixi.cons2entropy(u, equations::ShallowWaterMomentEquations2D)
     # Extract conservative variables and compute velocity
     h = waterheight(u, equations)
     v1, v2 = velocities(u, equations)
-    ha, hc = moments(u, equations) 
+    ha, hc = moments(u, equations)
     a = ha / h
     c = hc / h
     b = u[end]
@@ -706,7 +706,7 @@ end
     w1 = g * (h + b) - 0.5 * v1^2 - 0.5 * v2^2
     # add moment contributions
     for i in eachmoment(equations)
-        w1 -= 0.5 * a[i]^2 / (2 * i + 1) 
+        w1 -= 0.5 * a[i]^2 / (2 * i + 1)
         w1 -= 0.5 * c[i]^2 / (2 * i + 1)
     end
 
@@ -714,7 +714,7 @@ end
     w3 = v2
 
     w_moments1 = MVector{nmoments(equations), real(equations)}(undef)
-    w_moments2 = MVector{nmoments(equations), real(equations)}(undef)  
+    w_moments2 = MVector{nmoments(equations), real(equations)}(undef)
 
     for i in eachmoment(equations)
         w_moments1[i] = a[i] / (2 * i + 1)
@@ -724,18 +724,18 @@ end
     return SVector(w1, w2, w3, w_moments1..., w_moments2..., b)
 end
 
-@inline function Trixi.waterheight(u, equations::ShallowWaterMomentEquations2D) 
+@inline function Trixi.waterheight(u, equations::ShallowWaterMomentEquations2D)
     return u[1]
 end
 
-@inline function moments1(u, equations::ShallowWaterMomentEquations2D)  
+@inline function moments1(u, equations::ShallowWaterMomentEquations2D)
     return SVector{nmoments(equations), real(equations)}(u[i]
                                                          for i in (4:(nmoments(equations) + 3)))
 end
 
 @inline function moments2(u, equations::ShallowWaterMomentEquations2D)
     return SVector{nmoments(equations), real(equations)}(u[i]
-                                                         for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))   
+                                                         for i in ((nmoments(equations) + 4):(2 * nmoments(equations) + 3)))
 end
 
 @inline function moments(u,
@@ -765,31 +765,31 @@ end
 end
 
 # The entropy function for the linearized shallow water moment equations is the total energy
-@inline function Trixi.entropy(u, equations::ShallowWaterMomentEquations2D) 
+@inline function Trixi.entropy(u, equations::ShallowWaterMomentEquations2D)
     h = waterheight(u, equations)
     v1 = velocity1(u, equations)
-    v2 = velocity2(u, equations)   
+    v2 = velocity2(u, equations)
     a = moments1(u, equations) ./ h
-    c = moments2(u, equations) ./ h 
+    c = moments2(u, equations) ./ h
     b = u[end]
     g = equations.gravity
 
     # Calculate the total energy for the mean flow
-    e = 0.5 * (h * v1^2 + v2^2 + g * h^2) + g * h * b  
+    e = 0.5 * (h * v1^2 + v2^2 + g * h^2) + g * h * b
 
     # add the contribution from moments
     for i in eachmoment(equations)
         e += 0.5 * h * a[i]^2 / (2 * i + 1)
-        e += 0.5 * h * c[i]^2 / (2 * i + 1) 
+        e += 0.5 * h * c[i]^2 / (2 * i + 1)
     end
 
     return e
 end
 
 # Calculate the error for the "lake-at-rest" test case where H = h + b should
-# be a constant value over time. 
+# be a constant value over time.
 # Note, assumes there is a single reference water height `H0` with which to compare.
-@inline function Trixi.lake_at_rest_error(u, equations::ShallowWaterMomentEquations2D)  
+@inline function Trixi.lake_at_rest_error(u, equations::ShallowWaterMomentEquations2D)
     h = waterheight(u, equations)
     b = u[end]
 
@@ -799,16 +799,16 @@ end
 # Entropy dissipation due to friction source terms
 @inline function dwdP_Ns(u,
                          equations::Union{ShallowWaterMomentEquations2D,
-                                          ShallowWaterLinearizedMomentEquations2D}) 
+                                          ShallowWaterLinearizedMomentEquations2D})
     w = cons2entropy(u, equations)
-    P = source_term_bottom_friction(u, zero(real(equations)), zero(real(equations)),
-                                    equations)
+    P = source_term_newtonian_slip_friction(u, zero(real(equations)), zero(real(equations)),
+                                            equations)
     return w' * P
 end
 
 @inline function dwdP_MM(u,
                          equations::Union{ShallowWaterMomentEquations2D,
-                                          ShallowWaterLinearizedMomentEquations2D})   
+                                          ShallowWaterLinearizedMomentEquations2D})
     w = cons2entropy(u, equations)
     P = source_term_manning_friction(u, zero(real(equations)), zero(real(equations)),
                                      equations)
