@@ -447,13 +447,9 @@ end
     w2 = v1
     w3 = v2
 
-    w_moments1 = MVector{nmoments(equations), real(equations)}(undef)
-    w_moments2 = MVector{nmoments(equations), real(equations)}(undef)
-
-    for i in eachmoment(equations)
-        w_moments1[i] = a[i] / (2 * i + 1)
-        w_moments2[i] = c[i] / (2 * i + 1)
-    end
+    # Built with `ntuple` instead of an `MVector` so that no heap memory is allocated
+    w_moments1 = ntuple(i -> a[i] / (2 * i + 1), Val(nmoments(equations)))
+    w_moments2 = ntuple(i -> c[i] / (2 * i + 1), Val(nmoments(equations)))
 
     return SVector(w1, w2, w3, w_moments1..., w_moments2..., b)
 end

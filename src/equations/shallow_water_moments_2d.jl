@@ -556,35 +556,39 @@ end
     w_ll = Trixi.cons2entropy(u_ll, equations)
     w_rr = Trixi.cons2entropy(u_rr, equations)
 
-    Nred = 2 * nmoments(equations) + 3
-    # Exclude the bottom topography from the jump
-    w_jump = SVector{Nred}(@views (w_rr - w_ll)[1:(end - 1)])
+    n = nmoments(equations)
+    Nred = 2 * n + 3
+    # Exclude the bottom topography from the jump (built with `ntuple`, i.e., without
+    # array views, so that no heap memory is allocated)
+    w_jump = SVector(ntuple(i -> w_rr[i] - w_ll[i], Val(Nred)))
 
     # Compute the matrix H = du/dw at the average state
     h_avg = 0.5 * (u_ll[1] + u_rr[1])
     v1_avg = 0.5 * (velocity1(u_ll, equations) + velocity1(u_rr, equations))
     v2_avg = 0.5 * (velocity2(u_ll, equations) + velocity2(u_rr, equations))
-    a_avg = 0.5 * (moments1(u_ll, equations) / u_ll[1] +  moments1(u_rr, equations) / u_rr[1])
+    a_avg = 0.5 * (moments1(u_ll, equations) / u_ll[1] + moments1(u_rr, equations) / u_rr[1])
     c_avg = 0.5 * (moments2(u_ll, equations) / u_ll[1] + moments2(u_rr, equations) / u_rr[1])
 
     g = equations.gravity
 
     # Construct the H matrix from H = 1/g * (y y' + diag(z))
-    y = SVector{Nred, real(equations)}(1, v1_avg, v2_avg, a_avg..., c_avg...)
+    y = SVector(one(h_avg), v1_avg, v2_avg, a_avg..., c_avg...)
 
-    z = zero(MVector{Nred, real(equations)})
-    z[2] = g * h_avg
-    z[3] = g * h_avg
-    n = nmoments(equations)
-    for i in 1:n
-        z[3 + i] = (2i + 1) * g * h_avg
-        z[3 + n + i] = (2i + 1) * g * h_avg
-    end
+    # z = (0, g h, g h, 3 g h, 5 g h, ..., 3 g h, 5 g h, ...)
+    z = SVector(ntuple(Val(Nred)) do k
+                    if k == 1
+                        zero(h_avg)
+                    elseif k <= 3
+                        g * h_avg
+                    else
+                        i = k <= 3 + n ? k - 3 : k - 3 - n
+                        (2 * i + 1) * g * h_avg
+                    end
+                end)
 
-    diss = SVector{Nred, real(equations)}(-0.5 * λ / g *
-                                          (y * (y' * w_jump) + z .* w_jump))
+    diss = -0.5 * λ / g * (y * (y' * w_jump) + z .* w_jump)
 
-    return SVector{Nred + 1, real(equations)}(diss..., zero(eltype(u_ll)))
+    return SVector(diss..., zero(eltype(u_ll)))
 end
 
 # The eigenvalues are approximate with those of the SWLME taken from:
@@ -713,13 +717,9 @@ end
     w2 = v1
     w3 = v2
 
-    w_moments1 = MVector{nmoments(equations), real(equations)}(undef)
-    w_moments2 = MVector{nmoments(equations), real(equations)}(undef)
-
-    for i in eachmoment(equations)
-        w_moments1[i] = a[i] / (2 * i + 1)
-        w_moments2[i] = c[i] / (2 * i + 1)
-    end
+    # Built with `ntuple` instead of an `MVector` so that no heap memory is allocated
+    w_moments1 = ntuple(i -> a[i] / (2 * i + 1), Val(nmoments(equations)))
+    w_moments2 = ntuple(i -> c[i] / (2 * i + 1), Val(nmoments(equations)))
 
     return SVector(w1, w2, w3, w_moments1..., w_moments2..., b)
 end
