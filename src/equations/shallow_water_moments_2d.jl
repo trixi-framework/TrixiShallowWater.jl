@@ -306,6 +306,12 @@ end
     a = ha / h
     c = hc / h
 
+    # Allocated once, outside the `if`, so that the compiler can keep them on the stack
+    # (two separate `MVector`s in the two branches are put on the heap when
+    # `orientation` is only known at runtime, e.g., at interfaces)
+    f_moments1 = zero(MVector{nmoments(equations), real(equations)})
+    f_moments2 = zero(MVector{nmoments(equations), real(equations)})
+
     if orientation == 1
         f1 = hv1
         f2 = hv1 * v1
@@ -315,8 +321,8 @@ end
             f3 += ha[i] * c[i] / (2 * i + 1)
         end
 
-        f_moments1 = MVector{nmoments(equations), real(equations)}(ha * v1 + hv1 * a)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(hc * v1 + ha * v2)
+        f_moments1 .= ha * v1 + hv1 * a
+        f_moments2 .= hc * v1 + ha * v2
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -336,8 +342,8 @@ end
             f3 += hc[i] * c[i] / (2 * i + 1)
         end
 
-        f_moments1 = MVector{nmoments(equations), real(equations)}(hc * v1 + ha * v2)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(hc * v2 + hv2 * c)
+        f_moments1 .= hc * v1 + ha * v2
+        f_moments2 .= hc * v2 + hv2 * c
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -401,6 +407,12 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
     hc_avg = 0.5 * (hc_ll + hc_rr)
 
     # Compute the flux components
+    # Allocated once, outside the `if`, so that the compiler can keep them on the stack
+    # (two separate `MVector`s in the two branches are put on the heap when
+    # `orientation` is only known at runtime, e.g., at interfaces)
+    f_moments1 = zero(MVector{nmoments(equations), real(equations)})
+    f_moments2 = zero(MVector{nmoments(equations), real(equations)})
+
     if orientation == 1
         f1 = hv1_avg
         f2 = hv1_avg * v1_avg
@@ -411,10 +423,10 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         end
 
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(hv1_avg * a_avg +
-                                                                ha_avg * v1_avg)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(hv1_avg * c_avg +
-                                                                ha_avg * v2_avg)
+        f_moments1 .= hv1_avg * a_avg +
+                                                                ha_avg * v1_avg
+        f_moments2 .= hv1_avg * c_avg +
+                                                                ha_avg * v2_avg
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -433,10 +445,10 @@ To obtain an entropy stable formulation the `surface_flux` can be set as
         end
 
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(v1_avg * hc_avg +
-                                                                a_avg * hv2_avg)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(hv2_avg * c_avg +
-                                                                hc_avg * v2_avg)
+        f_moments1 .= v1_avg * hc_avg +
+                                                                a_avg * hv2_avg
+        f_moments2 .= hv2_avg * c_avg +
+                                                                hc_avg * v2_avg
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -487,13 +499,19 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
     # Get the gravitational acceleration
     g = equations.gravity
 
+    # Allocated once, outside the `if`, so that the compiler can keep them on the stack
+    # (two separate `MVector`s in the two branches are put on the heap when
+    # `orientation` is only known at runtime, e.g., at interfaces)
+    f_moments1 = zero(MVector{nmoments(equations), real(equations)})
+    f_moments2 = zero(MVector{nmoments(equations), real(equations)})
+
     if orientation == 1
         # Compute nonconservative flux components
         f2 = g * h_ll * (h_jump + b_jump)
         f3 = zero(g)   # or: 0.0
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * ha_jump)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(-v2_ll * ha_jump)
+        f_moments1 .= -v1_ll * ha_jump
+        f_moments2 .= -v2_ll * ha_jump
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
@@ -508,8 +526,8 @@ When the bottom topography is nonzero this scheme will be well-balanced when use
         f2 = zero(g)   # or: 0.0
         f3 = g * h_ll * (h_jump + b_jump)
         # Compute the moment fluxes.
-        f_moments1 = MVector{nmoments(equations), real(equations)}(-v1_ll * hc_jump)
-        f_moments2 = MVector{nmoments(equations), real(equations)}(-v2_ll * hc_jump)
+        f_moments1 .= -v1_ll * hc_jump
+        f_moments2 .= -v2_ll * hc_jump
 
         for i in eachmoment(equations),
             j in eachmoment(equations),
