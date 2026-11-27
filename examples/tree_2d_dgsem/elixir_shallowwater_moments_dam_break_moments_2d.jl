@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # Dam break with nonzero initial moments: see setup_dam_break_moments_2d.jl for details on the test case.

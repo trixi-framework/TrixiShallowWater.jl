@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # Semidiscretization of the 2D shallow water moment equations.

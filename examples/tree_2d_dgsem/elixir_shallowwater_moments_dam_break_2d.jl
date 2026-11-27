@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # Circular dam break: see setup_dam_break_2d.jl for details on the test case.

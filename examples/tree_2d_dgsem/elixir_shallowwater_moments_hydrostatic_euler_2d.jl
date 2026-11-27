@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # See setup_hydrostatic_euler_2d.jl for more details: this compares SWME against the

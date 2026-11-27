@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # (x,y)-varying hydrostatic Euler comparison: see setup_hydrostatic_euler_xy_2d.jl

@@ -1,4 +1,6 @@
 using OrdinaryDiffEqSSPRK, OrdinaryDiffEqLowStorageRK
+using Trixi
+using TrixiShallowWater
 
 ###############################################################################
 # 2D lake-at-rest test: radial perturbation, radial bathymetry, 2D-aware indicator.
