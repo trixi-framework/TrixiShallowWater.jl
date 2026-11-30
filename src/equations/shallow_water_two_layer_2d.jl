@@ -736,6 +736,9 @@ end
     return (max(abs(v_m_ll) + c_ll * norm_, abs(v_m_rr) + c_rr * norm_))
 end
 
+# The bottom topography is constant in time
+@inline nstaticvariables(::ShallowWaterTwoLayerEquations2D) = 1
+
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
                                                               orientation_or_normal_direction,

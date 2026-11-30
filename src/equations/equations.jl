@@ -15,6 +15,12 @@ struct BoundaryConditionMomentum{F <: Function}
     hv_boundary::F
 end
 
+# Number of variables that are constant in time but stored in the state vector, e.g., the
+# bottom topography. These variables must be stored as the last entries of the state vector.
+# `DissipationGlobalLaxFriedrichs` and `SplittingGlobalLaxFriedrichs` do not add dissipation to
+# these variables, see `numerical_fluxes.jl`.
+@inline nstaticvariables(::Trixi.AbstractEquations) = 0
+
 ####################################################################################################
 # Include files with actual implementations for different systems of equations.
 

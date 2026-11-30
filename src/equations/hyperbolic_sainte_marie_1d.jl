@@ -384,6 +384,9 @@ end
     return (abs(v) + c,)
 end
 
+# The bottom topography is constant in time
+@inline nstaticvariables(::HyperbolicSainteMarieEquations1D) = 1
+
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography 
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
                                                               orientation_or_normal_direction,

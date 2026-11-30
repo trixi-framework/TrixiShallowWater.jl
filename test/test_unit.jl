@@ -1057,7 +1057,7 @@ end
 
     directions_1d = (1, SVector(-1.5))
     directions_2d = (1, 2, SVector(0.6, -0.8), SVector(1.5, 2.0))
-    # Equations together with the number of trailing variables that are constant in time
+    # Equations together with the number of variables that are constant in time
     # and the orientations / normal directions to test
     equations_list = [(ShallowWaterEquations1D(gravity = 9.81), 1, directions_1d),
         (ShallowWaterEquations2D(gravity = 9.81), 1, directions_2d),
@@ -1074,10 +1074,20 @@ end
          directions_1d),
         (ShallowWaterLinearizedMomentEquations1D(gravity = 9.81, n_moments = 2), 1,
          directions_1d),
-        (HyperbolicSainteMarieEquations1D(gravity = 9.81), 1, directions_1d)]
+        (HyperbolicSainteMarieEquations1D(gravity = 9.81), 1, directions_1d),
+        # The sediment height `h_b` is evolved in time
+        (ShallowWaterExnerEquations1D(gravity = 9.81, rho_f = 0.9, rho_s = 1.0,
+                                      porosity = 0.4,
+                                      sediment_model = GrassModel(A_g = 0.01)), 0,
+         directions_1d),
+        (ShallowWaterExnerEquations2D(gravity = 9.81, rho_f = 0.9, rho_s = 1.0,
+                                      porosity = 0.4,
+                                      sediment_model = GrassModel(A_g = 0.01)), 0,
+         directions_2d)]
 
     for (equations, n_static, directions) in equations_list
         n = nvariables(equations)
+        @test TrixiShallowWater.nstaticvariables(equations) == n_static
         u_ll = SVector(ntuple(i -> 0.5 + 0.1 * i, n))
         u_rr = SVector(ntuple(i -> 0.7 + 0.2 * i^2 / n, n))
         evolved = 1:(n - n_static)

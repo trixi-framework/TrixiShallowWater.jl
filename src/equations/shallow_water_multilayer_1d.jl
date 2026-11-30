@@ -474,6 +474,9 @@ Use in combination with the generic numerical flux routine [`FluxHydrostaticReco
     return SVector(u_ll_star, u_rr_star)
 end
 
+# The bottom topography is constant in time
+@inline nstaticvariables(::ShallowWaterMultiLayerEquations1D) = 1
+
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
 # topography
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,

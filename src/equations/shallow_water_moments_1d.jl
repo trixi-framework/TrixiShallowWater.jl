@@ -419,6 +419,9 @@ For details see the paper:
     return SVector{nmoments(equations) + 3, real(equations)}(0, f2, f_moments..., 0)
 end
 
+# The bottom topography is constant in time
+@inline nstaticvariables(::ShallowWaterMomentEquations1D) = 1
+
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
 # topography. For discontinuous bottom topography [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref)
 # should be used instead as this version is not well-balanced.

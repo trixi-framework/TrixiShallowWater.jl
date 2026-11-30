@@ -240,6 +240,9 @@ end
     return max(abs(v_ll) + c_ll, abs(v_rr) + c_rr)
 end
 
+# The bottom topography and the channel width are constant in time
+@inline nstaticvariables(::ShallowWaterEquationsQuasi1D) = 2
+
 # Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography
 # and channel width
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,

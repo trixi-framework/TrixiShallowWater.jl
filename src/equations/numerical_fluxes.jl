@@ -71,29 +71,17 @@ end
                           equations)
 end
 
-# Equations that store quantities that are constant in time, e.g., the bottom topography, in the
-# state vector. Analogously to the specializations of `DissipationLocalLaxFriedrichs`, the
-# global Lax-Friedrichs dissipation and flux splitting are specialized for these equations to
-# avoid spurious dissipation in these quantities.
-const EquationsWithStaticVariables = Union{ShallowWaterEquations1D,
-                                           ShallowWaterEquations2D,
-                                           ShallowWaterEquationsQuasi1D,
-                                           ShallowWaterTwoLayerEquations1D,
-                                           ShallowWaterTwoLayerEquations2D,
-                                           ShallowWaterMultiLayerEquations1D,
-                                           ShallowWaterMultiLayerEquations2D,
-                                           ShallowWaterMomentEquations1D,
-                                           ShallowWaterLinearizedMomentEquations1D,
-                                           HyperbolicSainteMarieEquations1D}
-
-# Number of variables that are constant in time. These must be stored as the last entries
-# of the state vector.
-@inline nstaticvariables(::EquationsWithStaticVariables) = 1
-# The bottom topography and the channel width
-@inline nstaticvariables(::ShallowWaterEquationsQuasi1D) = 2
+# The global Lax-Friedrichs dissipation and flux splitting are specialized for the shallow water
+# type equations to avoid spurious dissipation in variables that are constant in time, e.g., the
+# bottom topography, see `nstaticvariables`. This is analogous to the specializations of
+# `DissipationLocalLaxFriedrichs`. We dispatch on the abstract types to allow new equations to
+# opt in by specializing `nstaticvariables`.
+const AbstractShallowWaterTypeEquations = Union{Trixi.AbstractShallowWaterEquations,
+                                                AbstractShallowWaterMultiLayerEquations,
+                                                AbstractMomentEquations}
 
 # Set the variables that are constant in time to zero
-@inline function zero_static_variables(u, equations::EquationsWithStaticVariables)
+@inline function zero_static_variables(u, equations)
     n_evolved = nvariables(equations) - nstaticvariables(equations)
     return SVector(ntuple(i -> i <= n_evolved ? u[i] : zero(eltype(u)),
                           Val(nvariables(equations))))
@@ -101,14 +89,14 @@ end
 
 @inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
                                                                orientation::Integer,
-                                                               equations::EquationsWithStaticVariables)
+                                                               equations::AbstractShallowWaterTypeEquations)
     @unpack λ = dissipation
     return -0.5f0 * λ * zero_static_variables(u_rr - u_ll, equations)
 end
 
 @inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
                                                                normal_direction::AbstractVector,
-                                                               equations::EquationsWithStaticVariables)
+                                                               equations::AbstractShallowWaterTypeEquations)
     @unpack λ = dissipation
     return -0.5f0 * λ * norm(normal_direction) *
            zero_static_variables(u_rr - u_ll, equations)
@@ -118,7 +106,7 @@ end
 # these variables to zero in the dissipative part of the splitting
 @inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:plus},
                                                            orientation::Integer,
-                                                           equations::EquationsWithStaticVariables)
+                                                           equations::AbstractShallowWaterTypeEquations)
     @unpack λ = splitting
     return 0.5f0 * (flux(u, orientation, equations) +
             λ * zero_static_variables(u, equations))
@@ -126,7 +114,7 @@ end
 
 @inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:minus},
                                                            orientation::Integer,
-                                                           equations::EquationsWithStaticVariables)
+                                                           equations::AbstractShallowWaterTypeEquations)
     @unpack λ = splitting
     return 0.5f0 * (flux(u, orientation, equations) -
             λ * zero_static_variables(u, equations))
@@ -134,7 +122,7 @@ end
 
 @inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:plus},
                                                            normal_direction::AbstractVector,
-                                                           equations::EquationsWithStaticVariables)
+                                                           equations::AbstractShallowWaterTypeEquations)
     @unpack λ = splitting
     return 0.5f0 * (flux(u, normal_direction, equations) +
             λ * norm(normal_direction) * zero_static_variables(u, equations))
@@ -142,7 +130,7 @@ end
 
 @inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:minus},
                                                            normal_direction::AbstractVector,
-                                                           equations::EquationsWithStaticVariables)
+                                                           equations::AbstractShallowWaterTypeEquations)
     @unpack λ = splitting
     return 0.5f0 * (flux(u, normal_direction, equations) -
             λ * norm(normal_direction) * zero_static_variables(u, equations))
