@@ -21,6 +21,13 @@ end
 # these variables, see `numerical_fluxes.jl`.
 @inline nstaticvariables(::Trixi.AbstractEquations) = 0
 
+# Set the variables that are constant in time to zero
+@inline function zero_static_variables(u, equations)
+    n_evolved = nvariables(equations) - nstaticvariables(equations)
+    return SVector(ntuple(i -> i <= n_evolved ? u[i] : zero(eltype(u)),
+                          Val(nvariables(equations))))
+end
+
 ####################################################################################################
 # Include files with actual implementations for different systems of equations.
 
@@ -98,6 +105,13 @@ Retrieve the number of moments from an equation instance of the `AbstractMomentE
 end
 
 include("hyperbolic_sainte_marie_1d.jl")
+
+# Shallow water type equations, for which the global Lax-Friedrichs dissipation and flux splitting
+# are specialized in `numerical_fluxes.jl`. We dispatch on the abstract types to allow new
+# equations to opt in by specializing `nstaticvariables`.
+const AbstractShallowWaterTypeEquations = Union{Trixi.AbstractShallowWaterEquations,
+                                                AbstractShallowWaterMultiLayerEquations,
+                                                AbstractMomentEquations}
 
 # TODO: Add suitable default thresholds for Float32
 # Provide default thresholds dependent on number format (Currently default thresholds are only provided

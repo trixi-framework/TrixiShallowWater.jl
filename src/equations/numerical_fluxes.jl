@@ -73,20 +73,8 @@ end
 
 # The global Lax-Friedrichs dissipation and flux splitting are specialized for the shallow water
 # type equations to avoid spurious dissipation in variables that are constant in time, e.g., the
-# bottom topography, see `nstaticvariables`. This is analogous to the specializations of
-# `DissipationLocalLaxFriedrichs`. We dispatch on the abstract types to allow new equations to
-# opt in by specializing `nstaticvariables`.
-const AbstractShallowWaterTypeEquations = Union{Trixi.AbstractShallowWaterEquations,
-                                                AbstractShallowWaterMultiLayerEquations,
-                                                AbstractMomentEquations}
-
-# Set the variables that are constant in time to zero
-@inline function zero_static_variables(u, equations)
-    n_evolved = nvariables(equations) - nstaticvariables(equations)
-    return SVector(ntuple(i -> i <= n_evolved ? u[i] : zero(eltype(u)),
-                          Val(nvariables(equations))))
-end
-
+# bottom topography, see `nstaticvariables` and `AbstractShallowWaterTypeEquations` in
+# `equations.jl`. This is analogous to the specializations of `DissipationLocalLaxFriedrichs`.
 @inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
                                                                orientation::Integer,
                                                                equations::AbstractShallowWaterTypeEquations)
