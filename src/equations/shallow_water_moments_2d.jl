@@ -50,7 +50,7 @@ For details to the 1D case see the paper:
 An extension to the 2D case with more details is given by the master thesis:
 - Rima Said (RWTH Aachen University) (2026)
   Two-Dimensional Shallow Water Moment Equations: Entropy Analysis and Entropy Stable DG Methods
-  [DOI: ]()
+  [DOI: 10.18154/RWTH-2026-11085](https://publications.rwth-aachen.de/record/1047447)
 """
 
 #Use the notation (h, v1, v2, a1, ..., an_moments, c1, ...., cn_moments, b) for the primitive
