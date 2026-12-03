@@ -243,17 +243,6 @@ end
 # The bottom topography and the channel width are constant in time
 @inline nstaticvariables(::ShallowWaterEquationsQuasi1D) = 2
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography
-# and channel width
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::ShallowWaterEquationsQuasi1D)
-    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5f0 * λ * (u_rr - u_ll)
-    return SVector(diss[1], diss[2], 0, 0)
-end
-
 @inline function Trixi.max_abs_speeds(u, equations::ShallowWaterEquationsQuasi1D)
     h = waterheight(u, equations)
     v = velocity(u, equations)

@@ -739,17 +739,6 @@ end
 # The bottom topography is constant in time
 @inline nstaticvariables(::ShallowWaterTwoLayerEquations2D) = 1
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::ShallowWaterTwoLayerEquations2D)
-    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5 * λ * (u_rr - u_ll)
-    return SVector(diss[1], diss[2], diss[3], diss[4], diss[5], diss[6],
-                   zero(eltype(u_ll)))
-end
-
 # Absolute speed of the barotropic mode
 @inline function Trixi.max_abs_speeds(u, equations::ShallowWaterTwoLayerEquations2D)
     h_upper, h_v1_upper, h_v2_upper, h_lower, h_v1_lower, h_v2_lower, _ = u

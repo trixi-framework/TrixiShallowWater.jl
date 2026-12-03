@@ -1048,12 +1048,18 @@ end
     end
 end
 
-@timed_testset "Global Lax-Friedrichs dissipation and splitting" begin
+@timed_testset "Lax-Friedrichs and HLL fluxes with variables constant in time" begin
     λ = 2.5
     dissipation = DissipationGlobalLaxFriedrichs(λ)
     splitting = SplittingGlobalLaxFriedrichs(λ)
     flux_upwind = FluxUpwind(splitting)
     flux_dissipation = FluxPlusDissipation(flux_central, dissipation)
+    # Use fixed wave speed estimates to test the fluxes independently of the equations
+    dissipation_llf = DissipationLocalLaxFriedrichs((u_ll, u_rr, orientation_or_normal_direction,
+                                                    equations) -> λ)
+    λ_min, λ_max = -1.5, 2.0
+    flux_hll = FluxHLL((u_ll, u_rr, orientation_or_normal_direction,
+                       equations) -> (λ_min, λ_max))
 
     directions_1d = (1, SVector(-1.5))
     directions_2d = (1, 2, SVector(0.6, -0.8), SVector(1.5, 2.0))
@@ -1103,6 +1109,19 @@ end
             diss = dissipation(u_ll, u_rr, orientation_or_normal_direction, equations)
             @test iszero(diss[static])
             @test diss[evolved] ≈ -0.5 * λ * scaling * (u_rr - u_ll)[evolved]
+
+            diss = dissipation_llf(u_ll, u_rr, orientation_or_normal_direction,
+                                   equations)
+            @test iszero(diss[static])
+            @test diss[evolved] ≈ -0.5 * λ * (u_rr - u_ll)[evolved]
+
+            f_ll = flux(u_ll, orientation_or_normal_direction, equations)
+            f_rr = flux(u_rr, orientation_or_normal_direction, equations)
+            f_hll = flux_hll(u_ll, u_rr, orientation_or_normal_direction, equations)
+            f_hll_expected = (λ_max * f_ll - λ_min * f_rr +
+                              λ_min * λ_max * (u_rr - u_ll)) / (λ_max - λ_min)
+            @test iszero(f_hll[static])
+            @test f_hll[evolved] ≈ f_hll_expected[evolved]
 
             fm, fp = splitting(u_ll, orientation_or_normal_direction, equations)
             f = flux(u_ll, orientation_or_normal_direction, equations)

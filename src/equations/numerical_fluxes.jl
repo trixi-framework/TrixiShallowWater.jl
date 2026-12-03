@@ -71,10 +71,41 @@ end
                           equations)
 end
 
-# The global Lax-Friedrichs dissipation and flux splitting are specialized for the shallow water
-# type equations to avoid spurious dissipation in variables that are constant in time, e.g., the
-# bottom topography, see `nstaticvariables` and `AbstractShallowWaterTypeEquations` in
-# `equations.jl`. This is analogous to the specializations of `DissipationLocalLaxFriedrichs`.
+# The local and global Lax-Friedrichs dissipation, the global Lax-Friedrichs flux splitting, and
+# the HLL flux are specialized for the shallow water type equations to avoid spurious dissipation
+# in variables that are constant in time, e.g., the bottom topography, see `nstaticvariables` and
+# `AbstractShallowWaterTypeEquations` in `equations.jl`. For discontinuous bottom topography,
+# [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref) should be used instead of the
+# local Lax-Friedrichs dissipation where available, since the latter is not well-balanced.
+@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
+                                                              orientation_or_normal_direction,
+                                                              equations::AbstractShallowWaterTypeEquations)
+    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
+                                  equations)
+    return -0.5f0 * λ * zero_static_variables(u_rr - u_ll, equations)
+end
+
+@inline function (numflux::FluxHLL)(u_ll, u_rr, orientation_or_normal_direction,
+                                    equations::AbstractShallowWaterTypeEquations)
+    λ_min, λ_max = numflux.min_max_speed(u_ll, u_rr, orientation_or_normal_direction,
+                                         equations)
+
+    if λ_min >= 0 && λ_max >= 0
+        return flux(u_ll, orientation_or_normal_direction, equations)
+    elseif λ_max <= 0 && λ_min <= 0
+        return flux(u_rr, orientation_or_normal_direction, equations)
+    else
+        f_ll = flux(u_ll, orientation_or_normal_direction, equations)
+        f_rr = flux(u_rr, orientation_or_normal_direction, equations)
+        inv_λ_max_minus_λ_min = inv(λ_max - λ_min)
+        factor_ll = λ_max * inv_λ_max_minus_λ_min
+        factor_rr = λ_min * inv_λ_max_minus_λ_min
+        factor_diss = λ_min * λ_max * inv_λ_max_minus_λ_min
+        return factor_ll * f_ll - factor_rr * f_rr +
+               factor_diss * zero_static_variables(u_rr - u_ll, equations)
+    end
+end
+
 @inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
                                                                orientation::Integer,
                                                                equations::AbstractShallowWaterTypeEquations)

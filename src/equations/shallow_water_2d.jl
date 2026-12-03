@@ -1146,18 +1146,6 @@ end
 # The bottom topography is constant in time
 @inline nstaticvariables(::ShallowWaterEquations2D) = 1
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography.
-# For discontinuous bottom topography [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref)
-# should be used instead as this version is not well-balanced.
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::ShallowWaterEquations2D)
-    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5f0 * λ * (u_rr - u_ll)
-    return SVector(diss[1], diss[2], diss[3], 0)
-end
-
 # Provably entropy stable and well-balanced local Lax-Friedrichs dissipation that avoids
 # spurious dissipation in the bottom topography.
 function (dissipation::DissipationLaxFriedrichsEntropyVariables)(u_ll, u_rr,
@@ -1185,29 +1173,6 @@ function (dissipation::DissipationLaxFriedrichsEntropyVariables)(u_ll, u_rr,
     diss = SVector(-0.5f0 * λ * H * w_jump)
 
     return SVector(diss..., 0)
-end
-
-# Specialized `FluxHLL` to avoid spurious dissipation in the bottom topography
-@inline function (numflux::FluxHLL)(u_ll, u_rr, orientation_or_normal_direction,
-                                    equations::ShallowWaterEquations2D)
-    λ_min, λ_max = numflux.min_max_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                         equations)
-
-    if λ_min >= 0 && λ_max >= 0
-        return flux(u_ll, orientation_or_normal_direction, equations)
-    elseif λ_max <= 0 && λ_min <= 0
-        return flux(u_rr, orientation_or_normal_direction, equations)
-    else
-        f_ll = flux(u_ll, orientation_or_normal_direction, equations)
-        f_rr = flux(u_rr, orientation_or_normal_direction, equations)
-        inv_λ_max_minus_λ_min = inv(λ_max - λ_min)
-        factor_ll = λ_max * inv_λ_max_minus_λ_min
-        factor_rr = λ_min * inv_λ_max_minus_λ_min
-        factor_diss = λ_min * λ_max * inv_λ_max_minus_λ_min
-        diss = u_rr - u_ll
-        return factor_ll * f_ll - factor_rr * f_rr +
-               factor_diss * SVector(diss[1], diss[2], diss[3], zero(eltype(u_ll)))
-    end
 end
 
 """

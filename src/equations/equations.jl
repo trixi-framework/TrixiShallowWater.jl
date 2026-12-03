@@ -17,8 +17,8 @@ end
 
 # Number of variables that are constant in time but stored in the state vector, e.g., the
 # bottom topography. These variables must be stored as the last entries of the state vector.
-# `DissipationGlobalLaxFriedrichs` and `SplittingGlobalLaxFriedrichs` do not add dissipation to
-# these variables, see `numerical_fluxes.jl`.
+# The Lax-Friedrichs and HLL type numerical fluxes do not add dissipation to these variables, see
+# `numerical_fluxes.jl`.
 @inline nstaticvariables(::Trixi.AbstractEquations) = 0
 
 # Set the variables that are constant in time to zero
@@ -106,9 +106,9 @@ end
 
 include("hyperbolic_sainte_marie_1d.jl")
 
-# Shallow water type equations, for which the global Lax-Friedrichs dissipation and flux splitting
-# are specialized in `numerical_fluxes.jl`. We dispatch on the abstract types to allow new
-# equations to opt in by specializing `nstaticvariables`.
+# Shallow water type equations, for which the Lax-Friedrichs and HLL type numerical fluxes are
+# specialized in `numerical_fluxes.jl`. We dispatch on the abstract types to allow new equations
+# to opt in by specializing `nstaticvariables`.
 const AbstractShallowWaterTypeEquations = Union{Trixi.AbstractShallowWaterEquations,
                                                 AbstractShallowWaterMultiLayerEquations,
                                                 AbstractMomentEquations}
