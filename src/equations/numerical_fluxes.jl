@@ -77,6 +77,8 @@ end
 # `AbstractShallowWaterTypeEquations` in `equations.jl`. For discontinuous bottom topography,
 # [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref) should be used instead of the
 # local Lax-Friedrichs dissipation where available, since the latter is not well-balanced.
+# TODO: Storing the bottom topography and other variables that are constant in time as auxiliary
+# variables would remove the need for these specializations.
 @inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
                                                               orientation_or_normal_direction,
                                                               equations::AbstractShallowWaterTypeEquations)
