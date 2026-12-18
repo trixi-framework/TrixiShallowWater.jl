@@ -226,6 +226,36 @@ end
         end
     end
 
+    @timed_testset "ShallowWaterMomentEquations2D" begin
+        # Primitive variables are ordered as (H, v1, v2, a_1, ..., a_n, c_1, ..., c_n, b)
+        h, v1, v2, a1, a2, c1, c2, b = (1.0, 0.3, -0.2, 0.15, 0.1, -0.05, 0.12, 0.1)
+
+        let equations = ShallowWaterMomentEquations2D(gravity = 9.81, n_moments = 2)
+            # Test conversion between primitive and conservative variables
+            prim_vars = SVector(h, v1, v2, a1, a2, c1, c2, b)
+            cons_vars = prim2cons(prim_vars, equations)
+            @test prim_vars ≈ cons2prim(cons_vars, equations)
+
+            # Test conversion from conservative to entropy variables
+            entropy_vars = cons2entropy(cons_vars, equations)
+            @test entropy_vars[1:(end - 1)] ≈
+                  Trixi.ForwardDiff.gradient(u -> entropy(u, equations), cons_vars)[1:(end - 1)]
+        end
+
+        let equations = ShallowWaterLinearizedMomentEquations2D(gravity = 9.81,
+                                                                n_moments = 2)
+            # Test conversion between primitive and conservative variables
+            prim_vars = SVector(h, v1, v2, a1, a2, c1, c2, b)
+            cons_vars = prim2cons(prim_vars, equations)
+            @test prim_vars ≈ cons2prim(cons_vars, equations)
+
+            # Test conversion from conservative to entropy variables
+            entropy_vars = cons2entropy(cons_vars, equations)
+            @test entropy_vars[1:(end - 1)] ≈
+                  Trixi.ForwardDiff.gradient(u -> entropy(u, equations), cons_vars)[1:(end - 1)]
+        end
+    end
+
     @timed_testset "HyperbolicSainteMarieEquations" begin
         H, v, w, p, b = (1.0, 0.3, 0.15, 0.15, 0.1)
 
