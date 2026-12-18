@@ -474,16 +474,8 @@ Use in combination with the generic numerical flux routine [`FluxHydrostaticReco
     return SVector(u_ll_star, u_rr_star)
 end
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
-# topography
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::ShallowWaterMultiLayerEquations1D)
-    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5 * λ * (u_rr - u_ll)
-    return SVector(@views diss[1:(end - 1)]..., zero(eltype(u_ll)))
-end
+# The bottom topography is constant in time
+@inline nstaticvariables(::ShallowWaterMultiLayerEquations1D) = 1
 
 @inline function Trixi.max_abs_speeds(u, equations::ShallowWaterMultiLayerEquations1D)
     h = waterheight(u, equations)

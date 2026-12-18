@@ -384,15 +384,8 @@ end
     return (abs(v) + c,)
 end
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom topography 
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::HyperbolicSainteMarieEquations1D)
-    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5f0 * λ * (u_rr - u_ll)
-    return SVector(diss[1], diss[2], diss[3], diss[4], zero(eltype(u_ll)))
-end
+# The bottom topography is constant in time
+@inline nstaticvariables(::HyperbolicSainteMarieEquations1D) = 1
 
 # Helper function to extract the velocity vector from the conservative variables
 @inline function Trixi.velocity(u, equations::HyperbolicSainteMarieEquations1D)

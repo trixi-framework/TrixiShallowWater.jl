@@ -301,20 +301,8 @@ For details see the paper:
     return SVector{nmoments(equations) + 3, real(equations)}(0, f2, f_moments..., 0)
 end
 
-# Specialized `DissipationLocalLaxFriedrichs` to avoid spurious dissipation in the bottom
-# topography. For discontinuous bottom topography [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref)
-# should be used instead as this version is not well-balanced.
-@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll,
-                                                              u_rr,
-                                                              orientation_or_normal_direction,
-                                                              equations::ShallowWaterLinearizedMomentEquations1D)
-    λ = dissipation.max_abs_speed(u_ll,
-                                  u_rr,
-                                  orientation_or_normal_direction,
-                                  equations)
-    diss = -0.5 * λ * (u_rr - u_ll)
-    return SVector(@views diss[1:(end - 1)]..., zero(eltype(u_ll)))
-end
+# The bottom topography is constant in time
+@inline nstaticvariables(::ShallowWaterLinearizedMomentEquations1D) = 1
 
 # The eigenvalues for the 1D SWLME are taken from:
 # - Julian Koellermeier, Ernesto Pimentel-García (2022)

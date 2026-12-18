@@ -28,7 +28,6 @@ For complete details see Section 2.4 of the following reference
   [DOI: 10.1137/15M1053074](https://doi.org/10.1137/15M1053074)
 """
 const flux_hll_chen_noelle = FluxHLL(min_max_speed_chen_noelle)
-end
 
 """
     FluxHydrostaticReconstruction(numerical_flux, hydrostatic_reconstruction)
@@ -71,3 +70,90 @@ end
     return numerical_flux(u_ll_star, u_rr_star, orientation_or_normal_direction,
                           equations)
 end
+
+# The local and global Lax-Friedrichs dissipation, the global Lax-Friedrichs flux splitting, and
+# the HLL flux are specialized for the shallow water type equations to avoid spurious dissipation
+# in variables that are constant in time, e.g., the bottom topography, see `nstaticvariables` and
+# `AbstractShallowWaterTypeEquations` in `equations.jl`. For discontinuous bottom topography,
+# [`Trixi.DissipationLaxFriedrichsEntropyVariables`](@extref) should be used instead of the
+# local Lax-Friedrichs dissipation where available, since the latter is not well-balanced.
+# TODO: Storing the bottom topography and other variables that are constant in time as auxiliary
+# variables would remove the need for these specializations.
+@inline function (dissipation::DissipationLocalLaxFriedrichs)(u_ll, u_rr,
+                                                              orientation_or_normal_direction,
+                                                              equations::AbstractShallowWaterTypeEquations)
+    λ = dissipation.max_abs_speed(u_ll, u_rr, orientation_or_normal_direction,
+                                  equations)
+    return -0.5f0 * λ * zero_static_variables(u_rr - u_ll, equations)
+end
+
+@inline function (numflux::FluxHLL)(u_ll, u_rr, orientation_or_normal_direction,
+                                    equations::AbstractShallowWaterTypeEquations)
+    λ_min, λ_max = numflux.min_max_speed(u_ll, u_rr, orientation_or_normal_direction,
+                                         equations)
+
+    if λ_min >= 0 && λ_max >= 0
+        return flux(u_ll, orientation_or_normal_direction, equations)
+    elseif λ_max <= 0 && λ_min <= 0
+        return flux(u_rr, orientation_or_normal_direction, equations)
+    else
+        f_ll = flux(u_ll, orientation_or_normal_direction, equations)
+        f_rr = flux(u_rr, orientation_or_normal_direction, equations)
+        inv_λ_max_minus_λ_min = inv(λ_max - λ_min)
+        factor_ll = λ_max * inv_λ_max_minus_λ_min
+        factor_rr = λ_min * inv_λ_max_minus_λ_min
+        factor_diss = λ_min * λ_max * inv_λ_max_minus_λ_min
+        return factor_ll * f_ll - factor_rr * f_rr +
+               factor_diss * zero_static_variables(u_rr - u_ll, equations)
+    end
+end
+
+@inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
+                                                               orientation::Integer,
+                                                               equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = dissipation
+    return -0.5f0 * λ * zero_static_variables(u_rr - u_ll, equations)
+end
+
+@inline function (dissipation::DissipationGlobalLaxFriedrichs)(u_ll, u_rr,
+                                                               normal_direction::AbstractVector,
+                                                               equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = dissipation
+    return -0.5f0 * λ * norm(normal_direction) *
+           zero_static_variables(u_rr - u_ll, equations)
+end
+
+# The flux vanishes in the variables that are constant in time, such that it suffices to set
+# these variables to zero in the dissipative part of the splitting
+@inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:plus},
+                                                           orientation::Integer,
+                                                           equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = splitting
+    return 0.5f0 * (flux(u, orientation, equations) +
+            λ * zero_static_variables(u, equations))
+end
+
+@inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:minus},
+                                                           orientation::Integer,
+                                                           equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = splitting
+    return 0.5f0 * (flux(u, orientation, equations) -
+            λ * zero_static_variables(u, equations))
+end
+
+@inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:plus},
+                                                           normal_direction::AbstractVector,
+                                                           equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = splitting
+    return 0.5f0 * (flux(u, normal_direction, equations) +
+            λ * norm(normal_direction) * zero_static_variables(u, equations))
+end
+
+@inline function (splitting::SplittingGlobalLaxFriedrichs)(u, ::Val{:minus},
+                                                           normal_direction::AbstractVector,
+                                                           equations::AbstractShallowWaterTypeEquations)
+    @unpack λ = splitting
+    return 0.5f0 * (flux(u, normal_direction, equations) -
+            λ * norm(normal_direction) * zero_static_variables(u, equations))
+end
+end # @muladd
