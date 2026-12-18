@@ -226,8 +226,9 @@ end
                                  equations::ShallowWaterMomentEquations1D)
 
 Create a boundary state by reflecting the normal velocity component and keep
-the tangential velocity component unchanged. The boundary water height is taken from
-the internal value.
+the tangential velocity component unchanged. The moments are reflected as well, since they
+describe the deviation of the velocity profile from its mean. The boundary water height
+is taken from the internal value.
 
 For details see Section 9.2.5 of the book:
 - Eleuterio F. Toro (2001)
@@ -250,7 +251,7 @@ For details see Section 9.2.5 of the book:
     ha = moments(u_inner, equations)
     b = u_inner[end]
 
-    u_boundary = SVector(h, -hv, ha..., b)
+    u_boundary = SVector(h, -hv, (-ha)..., b)
 
     # Calculate the boundary flux
     if iseven(direction) # u_inner is "left" of boundary, u_boundary is "right" of boundary
@@ -478,7 +479,7 @@ end
     # calculate the wave celerity
     c = equations.gravity * h
     for i in eachmoment(equations)
-        c += (3 * ha[i] / h) / (2 * i + 1)
+        c += (3 * (ha[i] / h)^2) / (2 * i + 1)
     end
     c = sqrt(c)
 
@@ -502,8 +503,8 @@ end
     c_ll = equations.gravity * h_ll
     c_rr = equations.gravity * h_rr
     for i in eachmoment(equations)
-        c_ll += (3 * ha_ll[i] / h_ll) / (2 * i + 1)
-        c_rr += (3 * ha_rr[i] / h_rr) / (2 * i + 1)
+        c_ll += (3 * (ha_ll[i] / h_ll)^2) / (2 * i + 1)
+        c_rr += (3 * (ha_rr[i] / h_rr)^2) / (2 * i + 1)
     end
     c_ll = sqrt(c_ll)
     c_rr = sqrt(c_rr)
